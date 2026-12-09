@@ -1,55 +1,172 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu Portfólio</title>
-    <link rel="stylesheet" href="/styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120b1a">
+  <title>Portfólio</title>
+  <meta name="description" content="Portfólio, projetos, certificados e contato.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239b5cff' stroke='%23000' stroke-width='2'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Impact,sans-serif' font-size='17' fill='%2334e1ff' stroke='%23000' stroke-width='1'%3EW%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fontes/sedgwick-ave-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fontes/bricolage-grotesque-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-    <header>
-        <nav class="navbar">
-            <a href="/index.html" class="linkimg"><img src="/img/ChatGPT Image 21 de jun. de 2025, 20_26_50.png" alt="mylogo" width="100" height="100"></a>
-            <ul class="nav-links">
-                <li><a class="nav-a" href="/sobre.html">Sobre mim</a></li>
-                <li><a class="nav-a" href="/projetos.html">Projetos</a></li>
-                <li><a class="nav-a" href="/skills.html">Skills</a></li>
-                <li><a class="nav-a" href="/carreira.html">Carreira</a></li>
-                <li><a class="nav-a" href="/certificados.html">Certificados</a></li>
-                <li><a class="nav-a" href="/contato.html">Contato</a></li>
-            </ul>
-            <div class="burger">
-                <div class="line1"></div>
-                <div class="line2"></div>
-                <div class="line3"></div>
-            </div>
-        </nav>
-    </header>
+<body class="carregando">
 
-    <section id="sobre" class="sobre-mim">
-    <div class="container">
-        <div class="texto-sobre">
-            <h1>Eu sou Erik, sou um desenvolvedor fullstack</h1>
-            <p>Aqui você vai conhecer um pouco mais sobre mim, meus projetos e minha paixão por desenvolvimento.</p>
+  <!-- ============ ABERTURA: o pixador (abertura.js) ============ -->
+  <div id="abertura" aria-hidden="true">
+    <svg id="ab-capa" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice"></svg>
+    <button id="ab-pular" type="button">pular ›</button>
+  </div>
+
+  <canvas id="fundo" aria-hidden="true"></canvas>
+
+  <!-- ============ TOPO ============ -->
+  <header class="topo">
+    <button id="logo" class="logo" type="button" aria-label="WPN (toque 5 vezes para abrir o terminal)"><svg class="wpn-svg" aria-hidden="true"></svg></button>
+    <nav>
+      <a href="#projetos">projetos</a>
+      <a href="#skills">skills</a>
+      <a href="#certificados">certificados</a>
+      <a href="#contato">contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="inicio">
+      <div class="hero-esq">
+        <div class="lambe hero-lambe" id="hero-lambe">
+          <p class="ola">olá, eu sou</p>
+          <h1 id="nome"></h1>
+          <p class="frase"><span id="frase"></span><span class="cursor">|</span></p>
+          <p class="local" id="local"></p>
         </div>
-    </div>
+        <div class="acoes" id="hero-acoes">
+          <button class="btn violeta" id="btn-contato" type="button">Salvar contato</button>
+          <a class="btn ciano" href="#projetos">Ver projetos</a>
+          <button class="btn papel" id="btn-qr" type="button">QR code</button>
+          <button class="btn papel" id="btn-term" type="button">&gt;_ terminal</button>
+        </div>
+      </div>
+
+      <div class="hero-dir" id="hero-dir">
+        <svg class="arco" id="arco" viewBox="0 0 250 400" preserveAspectRatio="none" aria-hidden="true"><path id="arco-p" d="M4 400V125A121 121 0 01246 125V400"/></svg>
+        <!-- crachá: começa em 2D (cai na abertura) e vira 3D quando o Three.js carrega -->
+        <div class="cracha2d" id="cracha2d" role="img" aria-label="Crachá de Erik Wesley">
+          <div class="c2-fio"></div>
+          <div class="c2-cartao">
+            <div class="c2-foto" id="c2-foto"><span>sua foto</span></div>
+            <b class="c2-nome" id="c2-nome"></b>
+            <small class="c2-cargo" id="c2-cargo"></small>
+            <svg class="wpn-svg c2-wpn" aria-hidden="true"></svg>
+          </div>
+        </div>
+        <div class="cracha3d" id="cracha3d" aria-hidden="true"></div>
+      </div>
+
+      <div class="lateral" id="lateral" aria-hidden="true"><span>ERIK</span><svg class="wpn-svg"></svg></div>
+      <a class="desce" href="#sobre" aria-label="Rolar para baixo"><span></span></a>
     </section>
-        <section id="sobre" class="sobre-mim">
-            <div class="container">
 
-             <img src="./img/foto sem fundo.png" alt="foto perfil" class="foto-perfil imagem-degrade">
+    <section id="sobre" class="secao revela">
+      <h2 class="pixado">sobre</h2>
+      <div class="sobre-grade">
+        <p id="bio" class="lambe bio"></p>
+        <div class="stats" id="stats"></div>
+      </div>
+    </section>
 
-                <div class="texto-sobre">
-                    <h1>Bem-vindo ao meu portfólio!</h1>
-                    <p>Aqui você vai conhecer um pouco mais sobre mim, meus projetos e minha paixão por desenvolvimento.</p>
-                </div>
-            </div>
-        </section>
+    <section id="experiencia" class="secao revela">
+      <h2 class="pixado">experiência</h2>
+      <ol id="lista-exp" class="linha-tempo exp"></ol>
+    </section>
 
-    <footer>
-        <p>&copy; 2023 Meu Portfólio. Todos os direitos reservados.</p>
-    </footer>
+    <section id="projetos" class="secao revela">
+      <h2 class="pixado">projetos</h2>
+      <div class="abas" role="tablist">
+        <button class="aba ativa" data-aba="faculdade" role="tab" type="button">faculdade</button>
+        <button class="aba" data-aba="pessoais" role="tab" type="button">pessoais</button>
+        <button class="aba" data-aba="trabalho" role="tab" type="button">trabalho</button>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
 
-    <script src="/script.js"></script>
+    <section id="skills" class="secao revela">
+      <h2 class="pixado">conhecimentos</h2>
+      <div class="tec-cena">
+        <div class="tec-visor" aria-live="polite">
+          <span class="tec-prompt">&gt;</span> <b id="tec-nome">passe o mouse ou toque numa tecla</b>
+          <span id="tec-nivel" class="tec-nivel"></span>
+        </div>
+        <div class="tec-base" id="teclado"></div>
+        <p class="tec-legenda"><i class="dia"></i> uso no dia a dia &nbsp; <i class="dev"></i> em desenvolvimento &nbsp;·&nbsp; toque numa tecla para ver mais</p>
+      </div>
+      <div class="tec-painel lambe" id="tec-painel" hidden aria-live="polite"></div>
+      <div id="lista-skills" class="skills mais"></div>
+    </section>
+
+    <section id="certificados" class="secao revela">
+      <h2 class="pixado">certificados</h2>
+      <div class="carrossel" id="carrossel">
+        <button class="car-seta esq" id="car-esq" type="button" aria-label="Anterior">‹</button>
+        <div class="car-trilho" id="car-trilho"></div>
+        <button class="car-seta dir" id="car-dir" type="button" aria-label="Próximo">›</button>
+      </div>
+      <div class="car-pontos" id="car-pontos"></div>
+    </section>
+
+    <section id="contato" class="secao revela">
+      <h2 class="pixado">contato</h2>
+      <p class="chamada">bora trocar ideia?</p>
+      <div id="lista-redes" class="redes"></div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>psst… aperte <kbd>Ctrl</kbd>+<kbd>K</kbd> ou toque 5× no logo. Toque no muro pra deixar sua marca.</p>
+    <p class="mini" id="ano"></p>
+  </footer>
+
+  <!-- ============ QR ============ -->
+  <div class="modal" id="modal-qr" hidden>
+    <div class="modal-caixa">
+      <button class="fechar" data-fecha type="button" aria-label="Fechar">×</button>
+      <p class="modal-tit">sem NFC? aponta a câmera:</p>
+      <div id="qr" class="qr"></div>
+      <p class="mini" id="qr-url"></p>
+      <button class="btn ciano" id="btn-share" type="button">Compartilhar link</button>
+    </div>
+  </div>
+
+  <!-- ============ TERMINAL ============ -->
+  <div class="modal" id="modal-term" hidden>
+    <div class="terminal">
+      <div class="term-barra">
+        <span class="b r" data-fecha></span><span class="b a"></span><span class="b v"></span>
+        <em id="term-titulo">bash</em>
+      </div>
+      <div class="term-corpo" id="term-corpo"></div>
+      <form class="term-linha" id="term-form" autocomplete="off">
+        <label id="term-prompt" for="term-in"></label>
+        <input id="term-in" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send">
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MENU 9 PONTOS ============ -->
+  <nav class="menu9" id="menu9" aria-label="Menu rápido">
+    <div class="menu9-grade" id="menu9-grade"></div>
+  </nav>
+
+  <canvas id="matrix" aria-hidden="true"></canvas>
+  <div id="toast" role="status"></div>
+
+  <script src="dados.js"></script>
+  <script src="img/wpn.js"></script>
+  <script src="rede.js"></script>
+  <script src="app.js"></script>
+  <script src="abertura.js"></script>
+  <script type="module" src="cracha3d.js"></script>
 </body>
 </html>

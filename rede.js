@@ -1,0 +1,184 @@
+/* ==========================================================
+   rede.js · fundo do muro
+   - rede de estrelas e pontinhos (violeta/ciano/lilás) que foge do cursor
+   - tocar no muro: pixa uma tag (ERIK, WPN, ♛, ✦) e solta estrelas que entram na rede
+   - arrastar com mouse: spray livre
+   - as marcas ficam presas na página (rolam junto) até recarregar; no máximo 30
+   ========================================================== */
+(() => {
+  "use strict";
+  const cv = document.getElementById("fundo");
+  if (!cv || !cv.getContext) return;
+  const x = cv.getContext("2d");
+  const VIO = "#9b5cff", CIA = "#34e1ff", LIL = "#ffb8f6", MAG = "#ff2bd6";
+  const CORES = [VIO, CIA, LIL, VIO];
+  const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MAX_PONTOS = 140, MAX_MARCAS = 30;
+  // onde tocar NÃO pixa: tudo que é conteúdo ou controle
+  const NAO_PIXA = "a,button,input,label,textarea,select,p,h1,h2,h3,h4,li,kbd,.lambe,.card,.cert,.tecla,.tec-cena,.tec-painel,.chips,.stat,.rede,.abas,.modal,.menu9,.topo,.cracha2d,.c3-alca,#abertura,.carrossel,.car-pontos,.acoes";
+
+  let W = 0, H = 0, dpr = 1, grad = null, P = [];
+  const voando = [], marcas = [];
+  let mouse = { x: -999, y: -999 }, t = 0;
+
+  function tamanho() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    const novoW = innerWidth, novoH = innerHeight;
+    cv.width = novoW * dpr; cv.height = novoH * dpr;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    grad = x.createLinearGradient(0, 0, novoW, novoH);
+    grad.addColorStop(0, VIO); grad.addColorStop(1, CIA);
+    // só recria os pontos quando a largura muda (no celular a barra do navegador mexe na altura)
+    if (novoW !== W) {
+      const n = Math.round(Math.max(18, Math.min(70, (novoW * novoH) / 16000)));
+      P = Array.from({ length: n }, () => ponto(Math.random() * novoW, Math.random() * novoH, Math.random() < .25));
+    }
+    W = novoW; H = novoH;
+  }
+  const ponto = (px, py, e) => ({ x: px, y: py, vx: (Math.random() - .5) * .45, vy: (Math.random() - .5) * .45, e, r: 1 + Math.random() * 1.8, f: Math.random() * 6 });
+
+  function estrela(c, px, py, r) {
+    c.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * .35 : r; c.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); }
+    c.closePath(); c.fill();
+  }
+  function spray(c, px, py, raio, cor, dens) {
+    c.fillStyle = cor;
+    for (let i = 0; i < dens; i++) {
+      const a = Math.random() * 6.283, r = raio * Math.sqrt(Math.random());
+      c.globalAlpha = .08 + Math.random() * .3;
+      c.fillRect(px + Math.cos(a) * r, py + Math.sin(a) * r, 1.4, 1.4);
+    }
+    c.globalAlpha = 1;
+  }
+  // cada marca é um pedacinho de canvas com posição na PÁGINA (não na tela)
+  function novaMarca(lado) {
+    const c = document.createElement("canvas");
+    c.width = lado * dpr; c.height = lado * dpr;
+    const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c, g, lado };
+  }
+  function guarda(m, pageX, pageY) {
+    marcas.push({ c: m.c, x: pageX - m.lado / 2, y: pageY - m.lado / 2, lado: m.lado });
+    if (marcas.length > MAX_MARCAS) marcas.shift();
+  }
+
+  function tag(cx, cy) {
+    const opc = ["ERIK", "WPN", "♛", "✦"], txt = opc[(Math.random() * opc.length) | 0];
+    const cor = [VIO, CIA, LIL, MAG][(Math.random() * 4) | 0];
+    const tam = txt.length < 3 ? 58 : 44, lado = 260;
+    const m = novaMarca(lado), g = m.g;
+    g.translate(lado / 2, lado / 2); g.rotate((Math.random() - .5) * .5);
+    g.font = `${tam}px 'Sedgwick Ave Display', cursive`; g.textAlign = "center"; g.textBaseline = "middle";
+    // névoa do spray em volta
+    g.shadowColor = cor; g.shadowBlur = 16; g.fillStyle = cor; g.globalAlpha = .55; g.fillText(txt, 0, 0);
+    g.shadowBlur = 0; g.globalAlpha = 1;
+    g.lineWidth = 4; g.lineJoin = "round"; g.strokeStyle = "#000"; g.strokeText(txt, 0, 0); g.fillText(txt, 0, 0);
+    // respingos parados em volta (sem escorrer)
+    const w = g.measureText(txt).width;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (let i = 0; i < 7; i++) {
+      const a = Math.random() * 6.283, d = (w * .55 + 14) + Math.random() * 40;
+      const sx = lado / 2 + Math.cos(a) * d, sy = lado / 2 + Math.sin(a) * d * .7;
+      g.fillStyle = cor; g.beginPath(); g.arc(sx, sy, 1.2 + Math.random() * 2.6, 0, 6.283); g.fill();
+    }
+    guarda(m, cx + scrollX, cy + scrollY);
+  }
+  function explode(cx, cy) {
+    if (parado) { for (let i = 0; i < 6; i++) P.push(ponto(cx + (Math.random() - .5) * 80, cy + (Math.random() - .5) * 80, true)); corta(); return; }
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * 6.283, v = 2 + Math.random() * 7;
+      voando.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, cor: CORES[i % 4] });
+    }
+  }
+  const corta = () => { while (P.length > MAX_PONTOS) P.splice(18, 1); };
+
+  /* ----- spray livre arrastando (mouse/caneta) */
+  let pintando = null;
+  function pinta(cx, cy) {
+    const p = pintando;
+    const px = cx + scrollX - p.ox, py = cy + scrollY - p.oy;
+    if (px < 10 || py < 10 || px > p.m.lado - 10 || py > p.m.lado - 10) {   // saiu do pedaço: guarda e começa outro
+      guarda(p.m, p.ox + p.m.lado / 2, p.oy + p.m.lado / 2);
+      inicia(cx, cy, p.cor); return;
+    }
+    const passos = Math.max(1, Math.hypot(px - p.ux, py - p.uy) / 3);
+    for (let i = 0; i < passos; i++) spray(p.m.g, p.ux + (px - p.ux) * i / passos, p.uy + (py - p.uy) * i / passos, 9, p.cor, 16);
+    p.ux = px; p.uy = py;
+  }
+  function inicia(cx, cy, cor) {
+    const lado = 420, m = novaMarca(lado);
+    pintando = { m, cor, ox: cx + scrollX - lado / 2, oy: cy + scrollY - lado / 2, ux: lado / 2, uy: lado / 2 };
+  }
+  function termina() {
+    if (!pintando) return;
+    guarda(pintando.m, pintando.ox + pintando.m.lado / 2, pintando.oy + pintando.m.lado / 2);
+    pintando = null;
+  }
+
+  addEventListener("pointermove", (e) => {
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    if (pintando && e.buttons) pinta(e.clientX, e.clientY);
+  }, { passive: true });
+  addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || document.body.classList.contains("carregando") || document.body.classList.contains("travado")) return;
+    if (e.target.closest && e.target.closest(NAO_PIXA)) return;
+    tag(e.clientX, e.clientY);
+    explode(e.clientX, e.clientY);
+    if (e.pointerType !== "touch") {
+      e.preventDefault();                       // não selecionar texto enquanto pinta
+      inicia(e.clientX, e.clientY, [VIO, CIA, LIL][(Math.random() * 3) | 0]);
+    }
+  });
+  addEventListener("pointerup", termina);
+  addEventListener("pointercancel", termina);
+  document.addEventListener("pointerleave", () => { mouse.x = mouse.y = -999; });
+  addEventListener("resize", tamanho);
+  tamanho();
+
+  (function anima() {
+    t += .016;
+    x.clearRect(0, 0, W, H);
+    // 1) marcas da página (só as que estão na tela)
+    for (const m of marcas) {
+      const sx = m.x - scrollX, sy = m.y - scrollY;
+      if (sy > H || sy + m.lado < 0) continue;
+      x.drawImage(m.c, sx, sy, m.lado, m.lado);
+    }
+    if (pintando) x.drawImage(pintando.m.c, pintando.ox - scrollX, pintando.oy - scrollY, pintando.m.lado, pintando.m.lado);
+    // 2) pontos andando e fugindo do cursor
+    for (const p of P) {
+      if (!parado) { p.x += p.vx; p.y += p.vy; }
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, dd = Math.hypot(dx, dy);
+      if (dd < 120 && dd > 0) { p.x += dx / dd * 2.2; p.y += dy / dd * 2.2; }
+    }
+    // 3) estrelas voando do toque; quando param, entram na rede
+    for (let i = voando.length - 1; i >= 0; i--) {
+      const s = voando[i];
+      s.x += s.vx; s.y += s.vy; s.vx *= .93; s.vy *= .93;
+      if (Math.hypot(s.vx, s.vy) < .25) { voando.splice(i, 1); P.push(ponto(s.x, s.y, true)); corta(); continue; }
+      x.fillStyle = s.cor; estrela(x, s.x, s.y, 7);
+    }
+    // 4) linhas
+    x.strokeStyle = grad; x.lineWidth = 1.2;
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i];
+      for (let j = i + 1; j < P.length; j++) {
+        const b = P[j], dx = a.x - b.x, dy = a.y - b.y;
+        if (dx > 110 || dx < -110 || dy > 110 || dy < -110) continue;
+        const dd = Math.hypot(dx, dy);
+        if (dd < 110) { x.globalAlpha = (1 - dd / 110) * .45; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+      }
+    }
+    x.globalAlpha = 1;
+    // 5) pontos e estrelas
+    P.forEach((p, i) => {
+      x.fillStyle = CORES[i % 4];
+      if (p.e) estrela(x, p.x, p.y, 5 + (parado ? 0 : Math.sin(t * 2 + p.f) * 2));
+      else { x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); }
+    });
+    requestAnimationFrame(anima);
+  })();
+})();
