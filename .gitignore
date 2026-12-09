@@ -12,3 +12,6 @@ node_modules/
 .vercel/
 .DS_Store
 Thumbs.db
+
+# imagens de referência originais (não vão para o site; os recortes ficam em arte/)
+artes/

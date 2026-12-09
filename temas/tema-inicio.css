@@ -12,24 +12,13 @@
   transform: rotate(-8deg);
 }
 
-/* sol + hannya: aparecem por último, quando a abertura termina */
+/* hannya no sol vermelho (arte do Erik, fundo recortado): aparece por último, quando a abertura termina */
 .sol-oni {
-  position: absolute; z-index: 0; width: min(320px, 62%); right: -24%; top: 50%;
-  overflow: visible; pointer-events: none; filter: drop-shadow(7px 7px 0 #000);
+  position: absolute; z-index: 0; width: min(270px, 50%); height: auto; right: -14%; top: 47%;
+  pointer-events: none; user-select: none; filter: drop-shadow(6px 6px 0 #000);
   transition: opacity .7s ease-out, transform .9s cubic-bezier(.2,1.4,.4,1);
 }
 body.carregando .sol-oni { opacity: 0; transform: scale(.7) rotate(-10deg); }
-.sol-oni .sol { fill: var(--sol); }
-.sol-oni .sol-borda { fill: none; stroke: #000; stroke-width: 6; }
-.sol-oni .faixas { fill: var(--muro); }
-.hannya { transform-box: fill-box; }
-.hannya path, .hannya circle { stroke-linejoin: round; stroke-linecap: round; }
-.hannya .osso { fill: var(--papel); stroke: #000; stroke-width: 4; }
-.hannya .preto { fill: #000; }
-.hannya .lilas { fill: none; stroke: var(--violeta); stroke-width: 4; }
-.hannya .olho { fill: var(--ciano); stroke: #000; stroke-width: 3; }
-.hannya .boca { fill: #2a0614; stroke: #000; stroke-width: 4; }
-.hannya .pingo { fill: none; stroke: var(--violeta); stroke-width: 6; }
 
 .arco path { stroke: var(--ciano); }
 
@@ -44,6 +33,6 @@ body.carregando .sol-oni { opacity: 0; transform: scale(.7) rotate(-10deg); }
 
 @media (max-width: 820px) {
   .muro-oni { top: 40px; font-size: 92vw; }
-  .sol-oni { width: 300px; right: -96px; top: 40px; }
+  .sol-oni { width: 190px; right: -34px; top: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .sol-oni { transition: none; } }
