@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f0a">
+  <title>skills</title>
+  <meta name="description" content="Tecnologias que o Erik usa e estuda.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239b5cff' stroke='%23000' stroke-width='2'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Impact,sans-serif' font-size='17' fill='%2334e1ff' stroke='%23000' stroke-width='1'%3EW%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="fontes/yuji-syuku-kanji.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fontes/sedgwick-ave-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="base.css">
+</head>
+<body data-pagina="skills">
+
+  <header class="topo">
+    <button id="logo" class="logo" type="button" aria-label="WPN (toque 5 vezes para abrir o terminal)"><svg class="wpn-svg" aria-hidden="true"></svg></button>
+    <nav aria-label="Páginas">
+      <a href="index.html"><i>鬼</i>início</a>
+      <a href="sobre.html"><i>道</i>sobre</a>
+      <a href="projetos.html"><i>魂</i>projetos</a>
+      <a href="skills.html"><i>技</i>skills</a>
+      <a href="certificados.html"><i>証</i>certificados</a>
+    </nav>
+  </header>
+
+  <main>
+    <header class="cabeca">
+      <span class="kanji" aria-hidden="true">技</span>
+      <h1>skills</h1>
+      <p>Toque numa tecnologia para ver onde usei, o que estudei e os certificados.</p>
+    </header>
+
+    <section class="secao revela" id="skills">
+      <div class="tec-cena">
+        <div class="tec-visor" aria-live="polite">
+          <span class="tec-prompt">&gt;</span> <b id="tec-nome">passe o mouse ou toque numa tecla</b>
+          <span id="tec-nivel" class="tec-nivel"></span>
+        </div>
+        <div class="tec-base" id="teclado"></div>
+        <p class="tec-legenda"><i class="dia"></i> uso no dia a dia &nbsp; <i class="dev"></i> em desenvolvimento &nbsp;·&nbsp; toque numa tecla para ver mais</p>
+      </div>
+      <div class="tec-painel lambe" id="tec-painel" hidden aria-live="polite"></div>
+      <div id="lista-skills" class="skills mais"></div>
+    </section>
+  </main>
+
+  <script src="dados.js"></script>
+  <script src="img/wpn.js"></script>
+  <script src="comum.js"></script>
+  <script src="paginas/skills.js"></script>
+</body>
+</html>

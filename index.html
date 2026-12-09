@@ -9,9 +9,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239b5cff' stroke='%23000' stroke-width='2'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Impact,sans-serif' font-size='17' fill='%2334e1ff' stroke='%23000' stroke-width='1'%3EW%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="fontes/sedgwick-ave-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/bricolage-grotesque-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="base.css">
 </head>
-<body class="carregando">
+<body class="carregando" data-pagina="inicio">
 
   <!-- ============ ABERTURA: o pixador (abertura.js) ============ -->
   <div id="abertura" aria-hidden="true">
@@ -24,11 +24,12 @@
   <!-- ============ TOPO ============ -->
   <header class="topo">
     <button id="logo" class="logo" type="button" aria-label="WPN (toque 5 vezes para abrir o terminal)"><svg class="wpn-svg" aria-hidden="true"></svg></button>
-    <nav>
-      <a href="#projetos">projetos</a>
-      <a href="#skills">skills</a>
-      <a href="#certificados">certificados</a>
-      <a href="#contato">contato</a>
+    <nav aria-label="Páginas">
+      <a href="index.html"><i>鬼</i>início</a>
+      <a href="sobre.html"><i>道</i>sobre</a>
+      <a href="projetos.html"><i>魂</i>projetos</a>
+      <a href="skills.html"><i>技</i>skills</a>
+      <a href="certificados.html"><i>証</i>certificados</a>
     </nav>
   </header>
 
@@ -44,7 +45,7 @@
         </div>
         <div class="acoes" id="hero-acoes">
           <button class="btn violeta" id="btn-contato" type="button">Salvar contato</button>
-          <a class="btn ciano" href="#projetos">Ver projetos</a>
+          <a class="btn ciano" href="projetos.html">Ver projetos</a>
           <button class="btn papel" id="btn-qr" type="button">QR code</button>
           <button class="btn papel" id="btn-term" type="button">&gt;_ terminal</button>
         </div>
@@ -66,106 +67,25 @@
       </div>
 
       <div class="lateral" id="lateral" aria-hidden="true"><span>ERIK</span><svg class="wpn-svg"></svg></div>
-      <a class="desce" href="#sobre" aria-label="Rolar para baixo"><span></span></a>
+      <a class="desce" href="#portas" aria-label="Rolar para baixo"><span></span></a>
     </section>
 
-    <section id="sobre" class="secao revela">
-      <h2 class="pixado">sobre</h2>
-      <div class="sobre-grade">
-        <p id="bio" class="lambe bio"></p>
-        <div class="stats" id="stats"></div>
-      </div>
-    </section>
-
-    <section id="experiencia" class="secao revela">
-      <h2 class="pixado">experiência</h2>
-      <ol id="lista-exp" class="linha-tempo exp"></ol>
-    </section>
-
-    <section id="projetos" class="secao revela">
-      <h2 class="pixado">projetos</h2>
-      <div class="abas" role="tablist">
-        <button class="aba ativa" data-aba="faculdade" role="tab" type="button">faculdade</button>
-        <button class="aba" data-aba="pessoais" role="tab" type="button">pessoais</button>
-        <button class="aba" data-aba="trabalho" role="tab" type="button">trabalho</button>
-      </div>
-      <div class="cards" id="cards"></div>
-    </section>
-
-    <section id="skills" class="secao revela">
-      <h2 class="pixado">conhecimentos</h2>
-      <div class="tec-cena">
-        <div class="tec-visor" aria-live="polite">
-          <span class="tec-prompt">&gt;</span> <b id="tec-nome">passe o mouse ou toque numa tecla</b>
-          <span id="tec-nivel" class="tec-nivel"></span>
-        </div>
-        <div class="tec-base" id="teclado"></div>
-        <p class="tec-legenda"><i class="dia"></i> uso no dia a dia &nbsp; <i class="dev"></i> em desenvolvimento &nbsp;·&nbsp; toque numa tecla para ver mais</p>
-      </div>
-      <div class="tec-painel lambe" id="tec-painel" hidden aria-live="polite"></div>
-      <div id="lista-skills" class="skills mais"></div>
-    </section>
-
-    <section id="certificados" class="secao revela">
-      <h2 class="pixado">certificados</h2>
-      <div class="carrossel" id="carrossel">
-        <button class="car-seta esq" id="car-esq" type="button" aria-label="Anterior">‹</button>
-        <div class="car-trilho" id="car-trilho"></div>
-        <button class="car-seta dir" id="car-dir" type="button" aria-label="Próximo">›</button>
-      </div>
-      <div class="car-pontos" id="car-pontos"></div>
-    </section>
-
-    <section id="contato" class="secao revela">
-      <h2 class="pixado">contato</h2>
-      <p class="chamada">bora trocar ideia?</p>
-      <div id="lista-redes" class="redes"></div>
+    <section id="portas" class="secao revela">
+      <h2 class="pixado">entra aí</h2>
+      <nav class="portas" aria-label="Páginas do portfólio">
+        <a class="porta" href="sobre.html" style="--c:#c8281e"><b aria-hidden="true">道</b><span>sobre<small>quem sou e por onde passei</small></span></a>
+        <a class="porta" href="projetos.html" style="--c:#3aa0ff"><b aria-hidden="true">魂</b><span>projetos<small>faculdade, pessoais e trabalho</small></span></a>
+        <a class="porta" href="skills.html" style="--c:#7dff3a"><b aria-hidden="true">技</b><span>skills<small>o que uso e o que estudo</small></span></a>
+        <a class="porta" href="certificados.html" style="--c:#b3161b"><b aria-hidden="true">証</b><span>certificados<small>cursos e eventos</small></span></a>
+      </nav>
     </section>
   </main>
-
-  <footer class="rodape">
-    <p>psst… aperte <kbd>Ctrl</kbd>+<kbd>K</kbd> ou toque 5× no logo. Toque no muro pra deixar sua marca.</p>
-    <p class="mini" id="ano"></p>
-  </footer>
-
-  <!-- ============ QR ============ -->
-  <div class="modal" id="modal-qr" hidden>
-    <div class="modal-caixa">
-      <button class="fechar" data-fecha type="button" aria-label="Fechar">×</button>
-      <p class="modal-tit">sem NFC? aponta a câmera:</p>
-      <div id="qr" class="qr"></div>
-      <p class="mini" id="qr-url"></p>
-      <button class="btn ciano" id="btn-share" type="button">Compartilhar link</button>
-    </div>
-  </div>
-
-  <!-- ============ TERMINAL ============ -->
-  <div class="modal" id="modal-term" hidden>
-    <div class="terminal">
-      <div class="term-barra">
-        <span class="b r" data-fecha></span><span class="b a"></span><span class="b v"></span>
-        <em id="term-titulo">bash</em>
-      </div>
-      <div class="term-corpo" id="term-corpo"></div>
-      <form class="term-linha" id="term-form" autocomplete="off">
-        <label id="term-prompt" for="term-in"></label>
-        <input id="term-in" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send">
-      </form>
-    </div>
-  </div>
-
-  <!-- ============ MENU 9 PONTOS ============ -->
-  <nav class="menu9" id="menu9" aria-label="Menu rápido">
-    <div class="menu9-grade" id="menu9-grade"></div>
-  </nav>
-
-  <canvas id="matrix" aria-hidden="true"></canvas>
-  <div id="toast" role="status"></div>
 
   <script src="dados.js"></script>
   <script src="img/wpn.js"></script>
   <script src="rede.js"></script>
-  <script src="app.js"></script>
+  <script src="comum.js"></script>
+  <script src="paginas/inicio.js"></script>
   <script src="abertura.js"></script>
   <script type="module" src="cracha3d.js"></script>
 </body>
