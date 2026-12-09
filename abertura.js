@@ -16,7 +16,6 @@
 
   let tl = null, rodando = false, gsapPronto = null;
   const soltaCracha = () => { if (window.crachaSolto) return; window.crachaSolto = true; document.dispatchEvent(new Event("cracha-cai")); };
-  const avisaFim = () => { window.aberturaTerminou = true; document.dispatchEvent(new Event("abertura-fim")); };
   const pecasSite = () => [".topo", "#arco", "#lateral", "#hero-lambe", "#cracha2d", ".desce"].map((s) => $(s)).filter(Boolean);
 
   function termina() {
@@ -27,7 +26,6 @@
     if (window.gsap) gsap.set([...pecasSite(), ...document.querySelectorAll("#hero-acoes > *"), "#arco-p"], { clearProps: "all" });
     window.aoFimDaAbertura && window.aoFimDaAbertura();
     soltaCracha();
-    avisaFim();
   }
 
   function preparaGSAP() {
@@ -53,7 +51,8 @@
   }
 
   function montaSVG(vb) {
-    const wpnT = "translate(440 280) rotate(-24) translate(-185 -87)";
+    // névoa do spray é o filtro mais caro: no celular fica só o traço
+    const nevoa = matchMedia("(pointer: coarse)").matches ? "" : ' filter="url(#ab-borrifo)"';
     // pinceladas cobrindo toda a caixa visível
     let pin = "";
     for (let y = vb.y - 60, i = 0; y < vb.y + vb.h + 160; y += 220, i++) {
@@ -65,7 +64,7 @@
     capa.innerHTML = `
     <defs>
       <filter id="ab-aspero" x="-20%" y="-20%" width="140%" height="140%">
-        <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/>
         <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/>
       </filter>
       <filter id="ab-borrifo" x="-30%" y="-30%" width="160%" height="160%">
@@ -76,10 +75,10 @@
         <feMerge><feMergeNode in="nevoa"/><feMergeNode in="SourceGraphic"/></feMerge>
       </filter>
       <filter id="ab-liquido" x="-10%" y="-10%" width="120%" height="140%">
-        <feGaussianBlur stdDeviation="9" result="b"/>
-        <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/>
+        <feGaussianBlur stdDeviation="6" result="b"/>
+        <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/>
       </filter>
-      <mask id="ab-derrete" maskUnits="userSpaceOnUse" x="${vb.x - 50}" y="${vb.y - 50}" width="${vb.w + 100}" height="${vb.h + 900}">
+      <mask id="ab-derrete" maskUnits="userSpaceOnUse" x="${vb.x - 50}" y="${vb.y - 50}" width="${vb.w + 100}" height="${vb.h + 100}">
         <g filter="url(#ab-liquido)" id="ab-colunas"></g>
       </mask>
       <mask id="ab-mERIK" maskUnits="userSpaceOnUse" x="${vb.x}" y="${vb.y}" width="${vb.w}" height="${vb.h}"><path id="ab-sERIK" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" filter="url(#ab-aspero)"/></mask>
@@ -87,12 +86,12 @@
     </defs>
     <g mask="url(#ab-derrete)">
       <g filter="url(#ab-aspero)" id="ab-pinceladas" fill="none" stroke="#9b5cff" stroke-linecap="round">${pin}</g>
-      <g filter="url(#ab-borrifo)">
+      <g${nevoa}>
         <g mask="url(#ab-mERIK)"><g id="ab-fundoERIK"></g><text id="ab-tERIK" x="400" y="250" text-anchor="middle" font-family="Sedgwick Ave Display" font-size="170" fill="#f4e6ff" stroke="#000" stroke-width="10" paint-order="stroke" transform="rotate(-4 400 230)">ERIK</text></g>
-        <g mask="url(#ab-mWPN)"><g id="ab-fundoWPN"></g><path id="ab-tWPN" d="${window.WPN ? WPN.d : ""}" fill="#34e1ff" stroke="#000" stroke-width="10" paint-order="stroke" stroke-linejoin="round" transform="${wpnT}"/></g>
+        <g mask="url(#ab-mWPN)"><g id="ab-fundoWPN"></g><path id="ab-tWPN" d="${window.WPN ? WPN.d : ""}" fill="#34e1ff" stroke="#000" stroke-width="10" paint-order="stroke" stroke-linejoin="round"/></g>
       </g>
       <path id="ab-coroa" d="M392 132 l14 -46 l22 30 l18 -40 l18 40 l22 -30 l14 46 z" fill="none" stroke="#34e1ff" stroke-width="9" stroke-linejoin="round" transform="translate(-40 -6) rotate(-18 446 110)" filter="url(#ab-aspero)"/>
-      <g id="ab-pingos"></g>
+      <g id="ab-pingos" filter="url(#ab-aspero)"></g>
     </g>
     <g id="ab-lata">
       <g transform="rotate(22)">
@@ -132,7 +131,6 @@
         const a = Math.random() * Math.PI * 2, dd = r * (1.5 + Math.random() * 1.6), ci = document.createElementNS(NS, "circle");
         ci.setAttribute("cx", Math.cos(a) * dd); ci.setAttribute("cy", Math.sin(a) * dd); ci.setAttribute("r", .8 + Math.random() * r * .28); ci.setAttribute("fill", cor); g.appendChild(ci);
       }
-      g.setAttribute("filter", "url(#ab-aspero)");
       pg.appendChild(g); arr.push({ g, x, y, cx, cy });
     }
     return arr;
@@ -141,13 +139,18 @@
   function anima() {
     const vb = caixa();
     montaSVG(vb);
+    // WPN centralizado exatamente em cima do ERIK (medido depois de desenhado)
+    if (window.WPN) {
+      const e = caixaGirada($("#ab-tERIK"));
+      $("#ab-tWPN").setAttribute("transform", `translate(${e.x + e.w / 2} ${e.y + e.h / 2}) rotate(-24) translate(${-WPN.w / 2} ${-WPN.h / 2})`);
+    }
     // profundidade 3D: cópias deslocadas por trás de cada palavra
     ["ERIK", "WPN"].forEach((n) => {
       const t = $("#ab-t" + n), f = $("#ab-fundo" + n);
-      for (let i = 9; i >= 1; i--) {
+      for (let i = 5; i >= 1; i--) {
         const c = t.cloneNode(true); c.removeAttribute("id");
-        c.setAttribute("fill", i > 7 ? "#000" : "#2b1257");
-        c.setAttribute("transform", `translate(${i * 1.6} ${i * 1.6}) ` + t.getAttribute("transform"));
+        c.setAttribute("fill", i > 4 ? "#000" : "#2b1257");
+        c.setAttribute("transform", `translate(${i * 2.9} ${i * 2.9}) ` + (t.getAttribute("transform") || ""));
         f.appendChild(c);
       }
     });
@@ -158,14 +161,14 @@
     };
     const sE = prep("#ab-tERIK", "#ab-sERIK", 58), sW = prep("#ab-tWPN", "#ab-sWPN", 66);
     const col = $("#ab-colunas"), cols = [];
-    for (let xx = vb.x - 20; xx < vb.x + vb.w + 20; xx += 38) {
+    for (let xx = vb.x - 20; xx < vb.x + vb.w + 20; xx += 52) {
       const r = document.createElementNS(NS, "rect");
-      r.setAttribute("x", xx); r.setAttribute("y", vb.y - 40); r.setAttribute("width", 46); r.setAttribute("height", vb.h + 100); r.setAttribute("fill", "#fff");
+      r.setAttribute("x", xx); r.setAttribute("y", vb.y - 40); r.setAttribute("width", 62); r.setAttribute("height", vb.h + 100); r.setAttribute("fill", "#fff");
       col.appendChild(r); cols.push(r);
     }
     const pE = respingos($("#ab-tERIK"), "#f4e6ff", 18, vb), pW = respingos($("#ab-tWPN"), "#34e1ff", 18, vb);
 
-    const site = pecasSite(), [topo, arco, lateral, lambe, cracha] = site;
+    const [topo, arco, lateral, lambe, cracha, desce] = pecasSite();
     const botoes = document.querySelectorAll("#hero-acoes > *");
     const tem3D = !!window.cracha3dVem;
     gsap.set("#ab-pinceladas path", { drawSVG: "0%" });
@@ -187,7 +190,7 @@
     tl.to("#ab-lata", { x: 250, y: 140, duration: .4, ease: "power2.inOut" }, 3.4);
     tl.to(sW, { drawSVG: "100%", duration: 1.1, ease: "power1.inOut" }, 3.8);
     tl.to("#ab-lata", { motionPath: { path: sW, align: sW, alignOrigin: [.5, .9] }, duration: 1.1, ease: "power1.inOut" }, 3.8);
-    tl.fromTo(capa, { x: 0 }, { x: 4, yoyo: true, repeat: 5, duration: .04, ease: "none", clearProps: "x" }, 3.8);
+    tl.fromTo(ov, { x: 0 }, { x: 4, yoyo: true, repeat: 5, duration: .04, ease: "none", clearProps: "x" }, 3.8);
     pW.forEach((o) => tl.to(o.g, { x: o.x, y: o.y, scale: 1, duration: .16, ease: "back.out(3)" }, 4.2 + Math.random() * .9));
     tl.to("#ab-coroa", { drawSVG: "100%", duration: .5, ease: "power2.inOut" }, 4.95);
     tl.to("#ab-lata", { x: vb.x + vb.w + 120, y: vb.y - 100, rotation: 40, duration: .6, ease: "power2.in" }, 5.0);
@@ -196,7 +199,7 @@
     // 5) o site se monta por baixo
     tl.add(() => gsap.set(topo, { visibility: "visible" }), 5.6);
     tl.fromTo(topo, { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "power3.out" }, 5.8);
-    tl.add(() => gsap.set([arco, lateral, lambe, cracha, site[5]].filter(Boolean), { visibility: "visible" }), 6.0);
+    tl.add(() => gsap.set([arco, lateral, lambe, cracha, desce].filter(Boolean), { visibility: "visible" }), 6.0);
     tl.fromTo("#arco-p", { drawSVG: "50% 50%" }, { drawSVG: "0% 100%", duration: 1.1, ease: "power2.inOut" }, 6.0);
     tl.fromTo(lateral, { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "power3.out" }, 6.2);
     tl.fromTo(lambe, { scale: 1.35, rotation: -12, opacity: 0 }, { scale: 1, rotation: -2, opacity: 1, duration: .55, ease: "back.out(2.6)" }, 6.25);
@@ -213,8 +216,6 @@
   function roda(denovo) {
     if (rodando) return;
     rodando = true;
-    window.aberturaRodou = true;
-    window.aberturaTerminou = false;
     ov.classList.remove("fora");
     document.body.classList.add("carregando", "montando");
     if (denovo) scrollTo(0, 0);
@@ -228,5 +229,5 @@
   window.Abertura = { roda };
 
   if (window.deveAbrir && window.deveAbrir()) roda(false);
-  else { ov.classList.add("fora"); soltaCracha(); avisaFim(); }
+  else { ov.classList.add("fora"); soltaCracha(); }
 })();

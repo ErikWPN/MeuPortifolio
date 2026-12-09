@@ -2,10 +2,22 @@
   "use strict";
   const D = window.PORTFOLIO;
   const $ = (s, el = document) => el.querySelector(s);
-  const params = new URLSearchParams(location.search);
-  const veioDoNFC = params.has("nfc");
+  const veioDoNFC = new URLSearchParams(location.search).has("nfc");
   const poucoMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const urlSite = (D.contato.site || (location.origin + location.pathname)).trim();
+  window.urlSite = urlSite;
+  // carregador único do gerador de QR (o crachá 3D usa o mesmo)
+  let qrPromessa = null;
+  window.carregaQR = () => qrPromessa || (qrPromessa = window.qrcode ? Promise.resolve() : new Promise((ok, erro) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+    s.onload = ok; s.onerror = () => { qrPromessa = null; erro(new Error("QR indisponível")); };
+    document.head.appendChild(s);
+  }));
+  // enfeites automáticos (teclado digitando, carrossel, frases) só andam quando estão na tela
+  const naTela = {};
+  const vigia = new IntersectionObserver((ents) => ents.forEach((e) => { naTela[e.target.id] = e.isIntersecting; }));
+  const ve = (id) => naTela[id] && !document.hidden;
 
   const curto = D.nomeCurto || D.nome;
   const formacao = [D.curso, D.faculdade].filter(Boolean).join(" · ");
@@ -69,7 +81,7 @@
   const nomesTeclas = (D.teclado || []).map((t) => t.nome.toLowerCase());
   const extras = D.conhecimentos.flatMap((g) => g.itens).filter((s) => !nomesTeclas.some((n) => s.toLowerCase().includes(n)));
   $("#lista-skills").innerHTML = extras.length
-    ? `<div><h3>e também</h3><div class="chips">${extras.map((s, i) => `<span style="--i:${i}">${esc(s)}</span>`).join("")}</div></div>`
+    ? `<div><h3>e também</h3><div class="chips">${extras.map((s) => `<span>${esc(s)}</span>`).join("")}</div></div>`
     : "";
 
   $("#lista-exp").innerHTML = (D.experiencia || []).map((e) =>
@@ -98,24 +110,24 @@
 
   /* ===================================================== TECLADO 3D */
   const TEC = {
-    csharp: ["csharp/csharp-original", 275], dotnet: ["dotnetcore/dotnetcore-original", 262], java: ["java/java-original", 18],
-    spring: ["spring/spring-original", 105], python: ["python/python-original", 212], powershell: ["powershell/powershell-original", 205],
-    js: ["javascript/javascript-original", 48], ts: ["typescript/typescript-original", 214], react: ["react/react-original", 190],
-    angular: ["angular/angular-original", 350], html: ["html5/html5-original", 16], css: ["css3/css3-original", 225],
-    node: ["nodejs/nodejs-original", 120], mysql: ["mysql/mysql-original", 198], postgres: ["postgresql/postgresql-original", 222],
-    mongo: ["mongodb/mongodb-original", 135], git: ["git/git-original", 10], github: ["github/github-original", 250],
-    docker: ["docker/docker-original", 205], linux: ["linux/linux-original", 40], windows: ["windows11/windows11-original", 200],
-    postman: ["postman/postman-original", 20], swagger: ["swagger/swagger-original", 95], vscode: ["vscode/vscode-original", 207],
+    csharp: "csharp/csharp-original", dotnet: "dotnetcore/dotnetcore-original", java: "java/java-original",
+    spring: "spring/spring-original", python: "python/python-original", powershell: "powershell/powershell-original",
+    js: "javascript/javascript-original", ts: "typescript/typescript-original", react: "react/react-original",
+    angular: "angular/angular-original", html: "html5/html5-original", css: "css3/css3-original",
+    node: "nodejs/nodejs-original", mysql: "mysql/mysql-original", postgres: "postgresql/postgresql-original",
+    mongo: "mongodb/mongodb-original", git: "git/git-original", github: "github/github-original",
+    docker: "docker/docker-original", linux: "linux/linux-original", windows: "windows11/windows11-original",
+    postman: "postman/postman-original", swagger: "swagger/swagger-original", vscode: "vscode/vscode-original",
   };
   const teclado = $("#teclado"), tecNome = $("#tec-nome"), tecNivel = $("#tec-nivel");
   teclado.innerHTML = (D.teclado || []).map((t, i) => {
-    const [arq, hue] = TEC[t.logo] || ["", 160];
+    const arq = TEC[t.logo] || "";
     const dia = t.nivel === "dia a dia";
     const glifo = arq
       // tenta a versão monocromática (letras vazadas); se não existir, a colorida; senão, as letras
       ? `<img src="${DEV}${arq.replace(/-original$/, "-plain")}.svg" data-original="${DEV}${arq}.svg" data-txt="${esc(t.nome).slice(0, 3)}" alt="" loading="lazy" onerror="if(this.dataset.original){this.src=this.dataset.original;this.dataset.original=''}else{this.replaceWith(Object.assign(document.createElement('b'),{textContent:this.dataset.txt}))}">`
       : `<b>${esc(t.nome).slice(0, 3)}</b>`;
-    return `<button type="button" class="tecla c${i % 6} ${dia ? "dia" : "dev"}" style="--hue:${hue}" data-i="${i}" aria-label="${esc(t.nome)}: ${esc(t.nivel)}">${glifo}<i class="led"></i></button>`;
+    return `<button type="button" class="tecla c${i % 6} ${dia ? "dia" : "dev"}" data-i="${i}" aria-label="${esc(t.nome)}: ${esc(t.nivel)}">${glifo}<i class="led"></i></button>`;
   }).join("");
   const teclas = [...teclado.children];
   let tecMexendo = 0;
@@ -125,7 +137,6 @@
     if (mostrar) {
       tecNome.textContent = t.nome;
       tecNivel.textContent = t.nivel; tecNivel.className = "tec-nivel " + (t.nivel === "dia a dia" ? "dia" : "dev");
-      $(".tec-visor").style.setProperty("--hue", b.style.getPropertyValue("--hue"));
     }
   }
   const solta = (i) => teclas[i]?.classList.remove("on");
@@ -154,7 +165,6 @@
     const exp = (D.experiencia || []).flatMap((e) => e.itens.filter((x) => menciona(x, t.nome)).map((x) => ({ x, onde: e.empresa })));
     const dia = t.nivel === "dia a dia";
     const bloco = (titulo, n, corpo) => corpo ? `<div class="tp-bloco"><h4>${titulo}${n ? ` <span>${n}</span>` : ""}</h4>${corpo}</div>` : "";
-    painel.style.setProperty("--hue", b.style.getPropertyValue("--hue"));
     painel.innerHTML = `
       <div class="tp-topo">
         <span class="tp-icone">${b.querySelector("img") ? `<img src="${b.querySelector("img").src}" alt="">` : `<b>${esc(t.nome).slice(0, 3)}</b>`}</span>
@@ -163,7 +173,7 @@
       </div>
       ${t.resumo ? `<p class="tp-resumo">${esc(t.resumo)}</p>` : ""}
       <div class="tp-grade">
-        ${bloco("estudei", "", (t.topicos || []).length ? `<div class="chips">${t.topicos.map((x, k) => `<span style="--i:${k}">${esc(x)}</span>`).join("")}</div>` : "")}
+        ${bloco("estudei", "", (t.topicos || []).length ? `<div class="chips">${t.topicos.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : "")}
         ${bloco("na prática", "", exp.length ? `<ul>${exp.map((e) => `<li>${esc(e.x)} <em>@ ${esc(e.onde)}</em></li>`).join("")}</ul>` : "")}
         ${bloco("certificados", certs.length, certs.length ? `<ul>${certs.map((c) => { const l = urlSegura(c.link); return `<li>${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(c.titulo)} ↗</a>` : esc(c.titulo)} <em>${esc(c.emissor)} · ${esc(c.ano)}</em></li>`; }).join("")}</ul>` : "")}
         ${bloco("projetos", projs.length, projs.length ? `<ul>${projs.map((p) => { const l = p.empresa ? "" : urlSegura(p.repo || p.link); return `<li>${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(p.titulo)} ↗</a>` : esc(p.titulo)} <em>${esc(p.descricao)}</em></li>`; }).join("")}</ul>` : "")}
@@ -181,14 +191,21 @@
   teclado.addEventListener("click", (e) => { const b = e.target.closest(".tecla"); if (b) abrePainel(+b.dataset.i); });
   // inclina o teclado acompanhando o mouse
   const cena = $(".tec-cena");
+  let rafTec = 0, tecX = 0;
   cena.addEventListener("pointermove", (e) => {
-    const r = cena.getBoundingClientRect();
-    cena.style.setProperty("--ty", `${((e.clientX - r.left) / r.width - .5) * 10}deg`);
+    tecX = e.clientX;
+    if (rafTec) return;
+    rafTec = requestAnimationFrame(() => {
+      rafTec = 0;
+      const r = cena.getBoundingClientRect();
+      cena.style.setProperty("--ty", `${((tecX - r.left) / r.width - .5) * 10}deg`);
+    });
   });
   cena.addEventListener("pointerleave", () => cena.style.setProperty("--ty", "0deg"));
   // quando ninguém mexe, o teclado "digita" sozinho
+  vigia.observe($("#skills"));
   if (!poucoMovimento) setInterval(() => {
-    if (Date.now() - tecMexendo < 4000 || !teclas.length) return;
+    if (!ve("skills") || Date.now() - tecMexendo < 4000 || !teclas.length) return;
     const i = (Math.random() * teclas.length) | 0;
     aperta(i, Math.random() < .35); setTimeout(() => solta(i), 180);
   }, 420);
@@ -236,7 +253,8 @@
   $("#car-pontos").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) irPara(+b.dataset.i); });
   trilho.addEventListener("click", (e) => { const s = e.target.closest(".cert"); if (s && !e.target.closest("a") && +s.dataset.i !== atual) irPara(+s.dataset.i); });
   // passa sozinho a cada 4 s, e para quando a pessoa mexe
-  let autoCar = setInterval(() => irPara(atual + 1), 4000);
+  vigia.observe($("#carrossel"));
+  let autoCar = setInterval(() => { if (ve("carrossel")) irPara(atual + 1); }, 4000);
   const paraAuto = () => { clearInterval(autoCar); autoCar = null; };
   ["pointerdown", "wheel", "touchstart"].forEach((ev) => trilho.addEventListener(ev, paraAuto, { passive: true }));
   $("#carrossel").addEventListener("click", paraAuto);
@@ -252,7 +270,11 @@
   // frases digitadas
   async function digitaFrases() {
     const el = $("#frase");
+    const hero = el.closest("section") || document.body;
+    if (!hero.id) hero.id = "inicio";
+    vigia.observe(hero);
     for (let i = 0; ; i = (i + 1) % D.frases.length) {
+      while (!ve(hero.id)) await dorme(500);     // fora da tela: espera sem mexer no texto
       const f = D.frases[i];
       for (let c = 1; c <= f.length; c++) { el.textContent = f.slice(0, c); await dorme(55); }
       await dorme(1800);
@@ -261,20 +283,6 @@
     }
   }
   const dorme = (ms) => new Promise((r) => setTimeout(r, ms));
-
-  // texto que "embaralha" até revelar
-  function embaralha(el, final, duracao = 900) {
-    const chars = "!<>-_\\/[]{}—=+*^?#01ABCDEFXYZ";
-    return new Promise((ok) => {
-      const ini = performance.now();
-      (function passo(t) {
-        const p = Math.min(1, (t - ini) / duracao);
-        const fixos = Math.floor(p * final.length);
-        el.textContent = final.slice(0, fixos) + [...final.slice(fixos)].map((ch) => ch === " " ? " " : chars[(Math.random() * chars.length) | 0]).join("");
-        p < 1 ? requestAnimationFrame(passo) : ok();
-      })(ini);
-    });
-  }
 
   // revelar ao rolar + contadores
   const obs = new IntersectionObserver((ents) => ents.forEach((e) => {
@@ -376,15 +384,11 @@
     $("#qr-url").textContent = urlSite;
     if (qrCarregado) return;
     $("#qr").textContent = "gerando…";
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
-    s.onload = () => {
+    window.carregaQR().then(() => {
       const q = window.qrcode(0, "M"); q.addData(urlSite); q.make();
       $("#qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
       qrCarregado = true;
-    };
-    s.onerror = () => { $("#qr").textContent = "sem internet para gerar o QR"; };
-    document.head.appendChild(s);
+    }, () => { $("#qr").textContent = "sem internet para gerar o QR"; });
   }
   $("#btn-qr").addEventListener("click", abreQR);
   $("#btn-share").addEventListener("click", async () => {

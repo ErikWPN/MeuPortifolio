@@ -13,7 +13,8 @@
   const VIO = "#9b5cff", CIA = "#34e1ff", LIL = "#ffb8f6", MAG = "#ff2bd6";
   const CORES = [VIO, CIA, LIL, VIO];
   const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const MAX_PONTOS = 140, MAX_MARCAS = 30;
+  const toque = matchMedia("(pointer: coarse)").matches;
+  const MAX_PONTOS = toque ? 80 : 140, MAX_MARCAS = toque ? 12 : 30;
   // onde tocar NÃO pixa: tudo que é conteúdo ou controle
   const NAO_PIXA = "a,button,input,label,textarea,select,p,h1,h2,h3,h4,li,kbd,.lambe,.card,.cert,.tecla,.tec-cena,.tec-painel,.chips,.stat,.rede,.abas,.modal,.menu9,.topo,.cracha2d,.c3-alca,#abertura,.carrossel,.car-pontos,.acoes";
 
@@ -22,8 +23,10 @@
   let mouse = { x: -999, y: -999 }, t = 0;
 
   function tamanho() {
-    dpr = Math.min(devicePixelRatio || 1, 2);
     const novoW = innerWidth, novoH = innerHeight;
+    if (novoW === W && novoH === H) return;      // barra do celular mexendo sem mudar nada: não recria o canvas
+    // fundo decorativo: densidade baixa basta (linhas finas atrás do conteúdo)
+    dpr = Math.min(devicePixelRatio || 1, toque ? 1 : 1.25);
     cv.width = novoW * dpr; cv.height = novoH * dpr;
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     grad = x.createLinearGradient(0, 0, novoW, novoH);
@@ -136,8 +139,11 @@
   addEventListener("resize", tamanho);
   tamanho();
 
-  (function anima() {
-    t += .016;
+  const ALC = 110, ALC2 = ALC * ALC, FAIXAS = [.12, .25, .4];
+  const faixas = FAIXAS.map(() => new Path2D());
+  let quadro = 0, pedido = false;
+  function desenha() {
+    t += .033;
     x.clearRect(0, 0, W, H);
     // 1) marcas da página (só as que estão na tela)
     for (const m of marcas) {
@@ -147,31 +153,37 @@
     }
     if (pintando) x.drawImage(pintando.m.c, pintando.ox - scrollX, pintando.oy - scrollY, pintando.m.lado, pintando.m.lado);
     // 2) pontos andando e fugindo do cursor
+    const temMouse = mouse.x > -999;
     for (const p of P) {
-      if (!parado) { p.x += p.vx; p.y += p.vy; }
+      if (!parado) { p.x += p.vx * 2; p.y += p.vy * 2; }
       if (p.x < 0 || p.x > W) p.vx *= -1;
       if (p.y < 0 || p.y > H) p.vy *= -1;
-      const dx = p.x - mouse.x, dy = p.y - mouse.y, dd = Math.hypot(dx, dy);
-      if (dd < 120 && dd > 0) { p.x += dx / dd * 2.2; p.y += dy / dd * 2.2; }
+      if (!temMouse) continue;
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < 14400 && d2 > 0) { const dd = Math.sqrt(d2); p.x += dx / dd * 4.4; p.y += dy / dd * 4.4; }
     }
     // 3) estrelas voando do toque; quando param, entram na rede
     for (let i = voando.length - 1; i >= 0; i--) {
       const s = voando[i];
-      s.x += s.vx; s.y += s.vy; s.vx *= .93; s.vy *= .93;
-      if (Math.hypot(s.vx, s.vy) < .25) { voando.splice(i, 1); P.push(ponto(s.x, s.y, true)); corta(); continue; }
+      s.x += s.vx * 2; s.y += s.vy * 2; s.vx *= .865; s.vy *= .865;
+      if (s.vx * s.vx + s.vy * s.vy < .0625) { voando.splice(i, 1); P.push(ponto(s.x, s.y, true)); corta(); continue; }
       x.fillStyle = s.cor; estrela(x, s.x, s.y, 7);
     }
-    // 4) linhas
-    x.strokeStyle = grad; x.lineWidth = 1.2;
+    // 4) linhas: agrupadas em 3 faixas de transparência = 3 traços por quadro em vez de centenas
+    for (let k = 0; k < faixas.length; k++) faixas[k] = new Path2D();
     for (let i = 0; i < P.length; i++) {
       const a = P[i];
       for (let j = i + 1; j < P.length; j++) {
         const b = P[j], dx = a.x - b.x, dy = a.y - b.y;
-        if (dx > 110 || dx < -110 || dy > 110 || dy < -110) continue;
-        const dd = Math.hypot(dx, dy);
-        if (dd < 110) { x.globalAlpha = (1 - dd / 110) * .45; x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke(); }
+        if (dx > ALC || dx < -ALC || dy > ALC || dy < -ALC) continue;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= ALC2) continue;
+        const f = d2 < ALC2 * .2 ? 2 : d2 < ALC2 * .55 ? 1 : 0;
+        faixas[f].moveTo(a.x, a.y); faixas[f].lineTo(b.x, b.y);
       }
     }
+    x.strokeStyle = grad; x.lineWidth = 1.2;
+    for (let k = 0; k < faixas.length; k++) { x.globalAlpha = FAIXAS[k]; x.stroke(faixas[k]); }
     x.globalAlpha = 1;
     // 5) pontos e estrelas
     P.forEach((p, i) => {
@@ -179,6 +191,17 @@
       if (p.e) estrela(x, p.x, p.y, 5 + (parado ? 0 : Math.sin(t * 2 + p.f) * 2));
       else { x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill(); }
     });
-    requestAnimationFrame(anima);
-  })();
+  }
+  if (parado) {
+    // sem movimento: nada anda sozinho, só redesenha quando a página muda
+    const pede = () => { if (!pedido) { pedido = true; requestAnimationFrame(() => { pedido = false; desenha(); }); } };
+    ["scroll", "resize", "pointerdown", "pointermove"].forEach((ev) => addEventListener(ev, pede, { passive: true }));
+    pede();
+  } else {
+    (function anima() {
+      // 30 quadros por segundo bastam para o fundo; pausa com modal aberto
+      if (++quadro % 2 === 0 && !document.body.classList.contains("travado")) desenha();
+      requestAnimationFrame(anima);
+    })();
+  }
 })();

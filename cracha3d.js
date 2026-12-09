@@ -11,7 +11,9 @@ const caixa = document.getElementById("cracha3d");
 const c2d = document.getElementById("cracha2d");
 const fraco = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
 const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const temWebGL = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } };
+const temWebGL = () => {
+  try { const g = document.createElement("canvas").getContext("webgl"); g?.getExtension("WEBGL_lose_context")?.loseContext(); return !!g; } catch { return false; }
+};
 
 // a abertura avisa quando o crachá deve cair (no mesmo ponto em que o 2D cairia)
 const quandoCair = () => new Promise((ok) => window.crachaSolto ? ok() : document.addEventListener("cracha-cai", ok, { once: true }));
@@ -26,10 +28,7 @@ if (caixa && !parado && !fraco && temWebGL()) {
   });
 }
 
-async function carregaQR() {
-  if (window.qrcode) return;
-  await new Promise((ok, erro) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
-}
+function carregaQR() { return window.carregaQR ? window.carregaQR() : Promise.reject(new Error("sem QR")); }
 const carregaImg = (src) => new Promise((ok) => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 function cantos(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 
@@ -70,7 +69,7 @@ function desenhaVerso(W, H) {
   cantos(g, W / 2 - 30, 16, 60, 12, 6); g.fillStyle = "#12001f"; g.fill();
   g.fillStyle = "#000"; g.textAlign = "center";
   g.font = "52px 'Sedgwick Ave Display'"; g.fillText("me chama", W / 2, 96);
-  const url = (D.contato.site || (location.origin + location.pathname)).trim();
+  const url = window.urlSite;                      // calculado uma vez em app.js
   const q = window.qrcode(0, "M"); q.addData(url); q.make();
   const n = q.getModuleCount(), lado = W - 110, cel = lado / n, qx = (W - lado) / 2, qy = 124;
   g.fillStyle = "#fff"; cantos(g, qx - 14, qy - 14, lado + 28, lado + 28, 14); g.fill(); g.lineWidth = 5; g.stroke();
@@ -105,8 +104,10 @@ async function inicia() {
   ]);
   const foto = await carregaImg(D.foto);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  // tela de alta densidade já é nítida sem antialias; e 1.5x basta para o crachá
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const renderer = new THREE.WebGLRenderer({ antialias: (devicePixelRatio || 1) < 2, alpha: true });
+  renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   caixa.appendChild(renderer.domElement);
   const cena = new THREE.Scene();
@@ -131,7 +132,7 @@ async function inicia() {
   cena.add(cartao);
 
   // ----- fita: tira chata que segue a corda e torce até o ângulo do cartão
-  const N = 48;
+  const N = 32;
   const texFita = tex(desenhaFita()); texFita.wrapT = THREE.RepeatWrapping;
   const fitaGeo = new THREE.BufferGeometry();
   const pos = new Float32Array(N * 2 * 3), uv = new Float32Array(N * 2 * 2), idx = [];
@@ -144,12 +145,14 @@ async function inicia() {
   cena.add(fita);
 
   // ----- física (verlet): pontos da fita + centro do cartão
-  let P = [], C = null, caiu = false;
+  let P = [], C = null, caiu = false, ox = 0, oy = 0;
   function medidas() {
-    const r = caixa.getBoundingClientRect();
+    const r = caixa.getBoundingClientRect(), pr = caixa.parentElement.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    W = Math.round(r.width); H = Math.round(r.height);
-    s = innerWidth <= 820 ? .78 : 1;
+    ox = r.left - pr.left; oy = r.top - pr.top;     // posição do canvas dentro do pai (para a alça)
+    const nW = Math.round(r.width), nH = Math.round(r.height), nS = innerWidth <= 820 ? .78 : 1;
+    if (nW === W && nH === H && nS === s) return;   // barra do celular mexendo: nada mudou
+    W = nW; H = nH; s = nS;
     cw = 190 * s; ch = 270 * s; fio = 200 * s; larg = 26 * s;
     renderer.setSize(W, H, false);
     cam.aspect = W / H; cam.position.set(0, 0, (H / 2) / Math.tan(THREE.MathUtils.degToRad(17.5))); cam.updateProjectionMatrix();
@@ -160,16 +163,16 @@ async function inicia() {
     if (P.length) { const dx = ax - P[0].x; [...P, C].forEach((p) => { p.x += dx; p.px += dx; }); }
   }
   function solta() {
-    // começa lá em cima, fita amontoada, um pouco de lado: cai, estica e balança
+    medidas();                                    // confere a posição do canvas (fontes/layout já assentaram)
     const ax = W / 2;
     const seg = fio / SEG;
     // fita esticada para cima e um pouco de lado: cai como chicote e balança
     P = Array.from({ length: SEG + 1 }, (_, i) => { const x = ax + i * seg * .35, y = -10 * s - i * seg * .94; return { x, y, px: x, py: y }; });
     const u = P[SEG]; C = { x: u.x + 30 * s, y: u.y - ch / 2, px: u.x + 30 * s, py: u.y - ch / 2 };
-    caiu = true; cartao.visible = fita.visible = true;
+    caiu = true; cartao.visible = fita.visible = true; acorda();
   }
   medidas();
-  addEventListener("resize", medidas);
+  addEventListener("resize", () => { medidas(); acorda(); });
 
   // ----- interação: "alça" invisível sobre o cartão (o resto da tela continua rolando)
   const alca = document.createElement("button");
@@ -180,6 +183,7 @@ async function inicia() {
   const local = (e) => { const r = caixa.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   alca.addEventListener("pointerdown", (e) => {
     if (!caiu) return;
+    acorda();
     const p = local(e);
     pega = { dx: C.x - p.x, dy: C.y - p.y, x0: e.clientX, y0: e.clientY, t0: performance.now(), mexeu: false };
     alca.setPointerCapture(e.pointerId); e.preventDefault();
@@ -201,7 +205,7 @@ async function inicia() {
   };
   alca.addEventListener("pointerup", larga);
   alca.addEventListener("pointercancel", larga);
-  alca.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alvoGiro += Math.PI; } });
+  alca.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alvoGiro += Math.PI; acorda(); } });
 
   function liga(a, b, len, pesoA, frouxa) {
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .001;
@@ -220,7 +224,8 @@ async function inicia() {
   const prende = () => { if (pega && pega.x != null) { C.x = pega.x; C.y = pega.y; } };
   function fisica() {
     const seg = fio / SEG, G = .6, AR = .988;
-    for (const p of [...P.slice(1), C]) {
+    for (let i = 1; i <= SEG + 1; i++) {
+      const p = i <= SEG ? P[i] : C;
       const vx = (p.x - p.px) * AR, vy = (p.y - p.py) * AR;
       p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G;
     }
@@ -244,22 +249,30 @@ async function inicia() {
   }
 
   // ----- desenho
+  // tudo pré-alocado: nada de objetos novos a cada quadro (evita engasgo de coleta de lixo)
   const T = new THREE.Vector3(), Lx = new THREE.Vector3(), Bz = new THREE.Vector3(), Q = new THREE.Vector3();
-  function atualizaFita(pts, torcao) {
-    const curva = new THREE.CatmullRomCurve3(pts);
-    const amostras = curva.getSpacedPoints(N - 1);
+  const pts = Array.from({ length: SEG + 1 }, () => new THREE.Vector3());
+  const curva = new THREE.CatmullRomCurve3(pts);
+  curva.arcLengthDivisions = 60;
+  const p = new THREE.Vector3(), ant = new THREE.Vector3();
+  function atualizaFita(torcao) {
+    curva.updateArcLengths();
     let compr = 0;
     for (let i = 0; i < N; i++) {
-      const p = amostras[i];
-      if (i > 0) compr += p.distanceTo(amostras[i - 1]);
-      curva.getTangentAt(Math.min(i / (N - 1), 1), T);
+      const u = i / (N - 1);
+      curva.getPointAt(u, p);
+      if (i > 0) compr += p.distanceTo(ant);
+      ant.copy(p);
+      curva.getTangentAt(u, T);
       Lx.set(-T.y, T.x, 0).normalize();               // largura no plano da tela
       Bz.crossVectors(T, Lx).normalize();             // e o que sai da tela
       const a = torcao * Math.pow(i / (N - 1), 1.6);  // torce mais perto do cartão
       Q.copy(Lx).multiplyScalar(Math.cos(a)).addScaledVector(Bz, Math.sin(a)).multiplyScalar(larg / 2);
-      pos.set([p.x - Q.x, p.y - Q.y, p.z - Q.z, p.x + Q.x, p.y + Q.y, p.z + Q.z], i * 6);
-      const v = compr / (larg * 7);
-      uv.set([0, v, 1, v], i * 4);
+      const k = i * 6;
+      pos[k] = p.x - Q.x; pos[k + 1] = p.y - Q.y; pos[k + 2] = p.z - Q.z;
+      pos[k + 3] = p.x + Q.x; pos[k + 4] = p.y + Q.y; pos[k + 5] = p.z + Q.z;
+      const v = compr / (larg * 7), j = i * 4;
+      uv[j] = 0; uv[j + 1] = v; uv[j + 2] = 1; uv[j + 3] = v;
     }
     fitaGeo.attributes.position.needsUpdate = true;
     fitaGeo.attributes.uv.needsUpdate = true;
@@ -269,27 +282,40 @@ async function inicia() {
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(caixa);
   const ponta = new THREE.Vector3();
 
-  function quadro() {
+  // dorme quando o crachá para: não calcula nem desenha nada até alguém mexer
+  let dormindo = false, quieto = 0, antes = 0, sobra = 0;
+  function acorda() { dormindo = false; quieto = 0; }
+  const parou = () => !pega && Math.abs(C.x - C.px) + Math.abs(C.y - C.py) < .02 &&
+    Math.abs(alvoGiro - virar) < .002 && Math.abs(vBal) < .0005 && Math.abs(bal) < .003;
+  const PASSO = 1000 / 60;
+  let lw0 = 0, lh0 = 0;
+
+  function quadro(agora) {
     requestAnimationFrame(quadro);
-    if (!visivel || !W || !caiu) return;
-    fisica();
+    const dt = Math.min(agora - (antes || agora), 100); antes = agora;
+    if (!visivel || !W || !caiu || dormindo) return;
+    // física em passos fixos de 60/s, no máximo 3 por quadro
+    sobra += dt;
+    let n = 0;
+    while (sobra >= PASSO && n < 3) { fisica(); sobra -= PASSO; n++; }
+    if (n === 3) sobra = 0;
+    if (!n) return;
+    if (parou()) { if (++quieto > 30) dormindo = true; } else quieto = 0;
     const ult = P[SEG], ang = Math.atan2(C.x - ult.x, C.y - ult.y);
     cartao.position.set(tx(C.x), ty(C.y), 0);
     cartao.rotation.set(Math.max(-.35, Math.min(.35, (C.y - C.py) * .02)), giro, ang);   // y da tela é invertido no 3D: o ângulo entra com o mesmo sinal
     cartao.updateMatrixWorld();
     // a fita termina na argola do cartão (posição real, já girada)
-    ponta.set(0, .5 + 22 * s / ch, 0); cartao.localToWorld(ponta);
-    const pts = P.slice(0, SEG).map((p) => new THREE.Vector3(tx(p.x), ty(p.y), 0));
-    pts.push(ponta.clone());
-    atualizaFita(pts, giro);
+    for (let i = 0; i < SEG; i++) pts[i].set(tx(P[i].x), ty(P[i].y), 0);
+    ponta.set(0, .5 + 22 * s / ch, 0); cartao.localToWorld(ponta); pts[SEG].copy(ponta);
+    atualizaFita(giro);
     renderer.render(cena, cam);
-    // alça acompanha o cartão
+    // alça acompanha o cartão (posição do canvas guardada em medidas(): nada de medir a página por quadro)
     const lw = Math.abs(cw * Math.cos(ang)) + Math.abs(ch * Math.sin(ang)), lh = Math.abs(cw * Math.sin(ang)) + Math.abs(ch * Math.cos(ang));
-    const r = caixa.getBoundingClientRect(), pr = caixa.parentElement.getBoundingClientRect();
-    alca.style.transform = `translate(${r.left - pr.left + C.x - lw / 2}px, ${r.top - pr.top + C.y - lh / 2}px)`;
-    alca.style.width = lw + "px"; alca.style.height = lh + "px";
+    alca.style.transform = `translate(${ox + C.x - lw / 2}px, ${oy + C.y - lh / 2}px)`;
+    if (Math.abs(lw - lw0) > 1 || Math.abs(lh - lh0) > 1) { alca.style.width = lw + "px"; alca.style.height = lh + "px"; lw0 = lw; lh0 = lh; }
   }
-  quadro();
+  requestAnimationFrame(quadro);
   caixa.classList.add("pronto");
   await quandoCair();
   solta();
