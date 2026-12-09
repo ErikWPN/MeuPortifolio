@@ -1,0 +1,14 @@
+# vídeos e gravações de referência (não são do site e podem ter direitos de terceiros)
+*.mp4
+*.mov
+*.webm
+
+# arquivos de fonte com licença só de uso pessoal (o WPN vai desenhado em img/wpn.js)
+*.otf
+*.ttf
+
+# ferramentas locais
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
