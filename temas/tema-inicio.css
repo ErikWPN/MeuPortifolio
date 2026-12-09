@@ -1,0 +1,49 @@
+/* ==========================================================
+   Início 鬼 · street oni
+   muro roxo, hannya pixada sobre o sol vermelho, エリック na lateral
+   ========================================================== */
+:root { --sol: #e8322b; --acento: var(--violeta); }
+
+/* 鬼 em spray no muro, atrás de tudo (estático: não custa nada) */
+.muro-oni {
+  position: absolute; left: -.06em; top: 60px; z-index: -1; pointer-events: none; user-select: none;
+  font: 400 clamp(300px, 52vw, 620px)/1 var(--kanji); color: #2a1840;
+  text-shadow: 0 0 18px #9b5cff33, 0 0 3px #9b5cff55;
+  transform: rotate(-8deg);
+}
+
+/* sol + hannya: aparecem por último, quando a abertura termina */
+.sol-oni {
+  position: absolute; z-index: 0; width: min(320px, 62%); right: -24%; top: 50%;
+  overflow: visible; pointer-events: none; filter: drop-shadow(7px 7px 0 #000);
+  transition: opacity .7s ease-out, transform .9s cubic-bezier(.2,1.4,.4,1);
+}
+body.carregando .sol-oni { opacity: 0; transform: scale(.7) rotate(-10deg); }
+.sol-oni .sol { fill: var(--sol); }
+.sol-oni .sol-borda { fill: none; stroke: #000; stroke-width: 6; }
+.sol-oni .faixas { fill: var(--muro); }
+.hannya { transform-box: fill-box; }
+.hannya path, .hannya circle { stroke-linejoin: round; stroke-linecap: round; }
+.hannya .osso { fill: var(--papel); stroke: #000; stroke-width: 4; }
+.hannya .preto { fill: #000; }
+.hannya .lilas { fill: none; stroke: var(--violeta); stroke-width: 4; }
+.hannya .olho { fill: var(--ciano); stroke: #000; stroke-width: 3; }
+.hannya .boca { fill: #2a0614; stroke: #000; stroke-width: 4; }
+.hannya .pingo { fill: none; stroke: var(--violeta); stroke-width: 6; }
+
+.arco path { stroke: var(--ciano); }
+
+/* エリック na vertical, no pincel (o WPN da lateral sai: já está no topo e no crachá) */
+.lateral svg { display: none; }
+.lateral span[lang="ja"] { font: 400 clamp(46px, 5vw, 64px)/1 var(--kanji); color: var(--sol); letter-spacing: -.04em; }
+
+/* portas: cada uma já no mundo da página de destino */
+.porta { background: var(--f); color: var(--t); }
+.porta span { -webkit-text-stroke: 0; text-shadow: none; }
+.porta small { color: var(--t); opacity: .75; }
+
+@media (max-width: 820px) {
+  .muro-oni { top: 40px; font-size: 92vw; }
+  .sol-oni { width: 300px; right: -96px; top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .sol-oni { transition: none; } }
