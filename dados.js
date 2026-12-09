@@ -23,7 +23,7 @@ window.PORTFOLIO = {
   contato: {
     telefone: "+55 11 91617-0602",
     email: "erikwesley16@gmail.com",
-    site: "https://erikwpn.github.io/",  // endereço final do site (o mesmo da tag NFC)
+    site: "https://erik-wpn-portfolio.vercel.app/",  // endereço final do site (o mesmo da tag NFC)
   },
 
   // icone: in | gh | ig | wa | @ | yt | x | (qualquer texto curto)
