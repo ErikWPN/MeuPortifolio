@@ -1,0 +1,105 @@
+/* ==========================================================
+   Sobre 道 · samurai zen (a única página clara)
+   papel de arroz, tinta sumi, carimbo hanko vermelho, Fuji em pincel
+   ========================================================== */
+:root {
+  --arroz: #f3ead8; --sumi: #1a1714; --hanko: #c8281e; --nevoa: #a59d90;
+  --acento: var(--hanko); --texto: var(--sumi); --fraco: #5e564c;
+}
+body { background: var(--arroz); color: var(--sumi); }
+/* fibras do papel no lugar do muro */
+body::before {
+  background:
+    radial-gradient(ellipse at 30% 20%, #0000000a 0 1px, transparent 2px) 0 0 / 11px 7px,
+    radial-gradient(ellipse at 70% 60%, #8a6d4012 0 1.5px, transparent 3px) 0 0 / 17px 13px,
+    radial-gradient(circle at 80% 10%, #fffaf0 0, transparent 55%),
+    linear-gradient(180deg, #f6eedd, #eee3cc);
+}
+::selection { background: var(--hanko); color: var(--arroz); }
+:focus-visible { outline-color: var(--hanko); }
+
+.topo { background: linear-gradient(180deg, #f3ead8f0, #f3ead8b0); border-bottom-color: var(--sumi); }
+.topo nav a { color: var(--sumi); }
+.topo nav a:hover { color: var(--hanko); }
+.wpn-svg path { fill: var(--sumi); stroke: var(--arroz); }
+
+/* ---------- cabeça: sol hanko, Fuji em tinta, 道 em caligrafia */
+.cabeca .kanji {
+  color: var(--sumi); -webkit-text-stroke: 0; text-shadow: none;
+  right: 2%; top: 46%; font-size: clamp(220px, 50vw, 480px); opacity: .94;
+}
+.sumi { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 58%; z-index: -2; pointer-events: none; }
+.sumi .nevoa { fill: var(--nevoa); opacity: .45; }
+.sumi .tinta { fill: var(--sumi); opacity: .88; }
+.sumi .neve { fill: var(--arroz); }
+.sol-sobre {
+  position: absolute; z-index: -3; right: clamp(120px, 34vw, 400px); top: 120px;
+  width: clamp(110px, 20vw, 210px); aspect-ratio: 1; padding: 0;
+  background: var(--hanko); border-radius: 48% 52% 50% 47% / 51% 46% 54% 49%;
+  cursor: default;
+}
+.cabeca h1 { color: var(--sumi); -webkit-text-stroke: 0; text-shadow: 4px 4px 0 var(--hanko); }
+.cabeca p { color: var(--sumi); font-weight: 600; background: #f3ead8cc; width: fit-content; padding: 2px 6px; }
+
+/* ---------- títulos das seções: tinta + sombra hanko */
+.secao h2 { color: var(--sumi); -webkit-text-stroke: 0; text-shadow: 3px 3px 0 var(--hanko); }
+
+/* ---------- quem sou: texto limpo com um traço de pincel e números em carimbo */
+.quem { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(26px, 5vw, 60px); align-items: start; }
+.bio-tinta {
+  font-size: clamp(17px, 2.2vw, 20px); line-height: 1.7; max-width: 60ch;
+  padding-left: 22px; border-left: 6px solid var(--sumi); border-radius: 2px 6px 6px 2px;
+}
+.hankos { display: flex; flex-wrap: wrap; gap: 18px; }
+.hanko {
+  display: grid; place-items: center; width: 104px; aspect-ratio: 1; padding: 8px;
+  color: var(--arroz); background: var(--hanko); border-radius: 10px;
+  box-shadow: inset 0 0 0 3px var(--arroz), inset 0 0 0 6px var(--hanko);
+  text-align: center; line-height: 1.05;
+}
+.hanko:nth-child(1) { transform: rotate(-4deg); }
+.hanko:nth-child(2) { transform: rotate(3deg); }
+.hanko:nth-child(3) { transform: rotate(-2deg); }
+.hanko b { font: 400 40px/1 var(--grafite); }
+.hanko span { font: 600 12.5px var(--sans); }
+
+/* ---------- caminho: traço de pincel que desce, carimbo em cada parada */
+.caminho { list-style: none; position: relative; padding-left: 64px; max-width: 760px; }
+.passo { position: relative; padding-bottom: 42px; }
+.passo::before {            /* pincelada vertical: desenha ao aparecer */
+  content: ""; position: absolute; left: -40px; top: 34px; bottom: -6px; width: 7px;
+  background: var(--sumi); border-radius: 50% 40% 60% 50% / 4% 4% 10% 10%;
+  transform: scaleY(0); transform-origin: top; transition: transform .9s cubic-bezier(.6,0,.2,1) .2s;
+}
+.passo:last-child::before { display: none; }
+.passo.visivel::before { transform: scaleY(1); }
+.carimbo {
+  position: absolute; left: -64px; top: 0; width: 54px; height: 54px; display: grid; place-items: center;
+  color: var(--arroz); background: var(--hanko); border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--arroz), inset 0 0 0 4px var(--hanko);
+  font: 400 22px/1 var(--grafite); transform: rotate(-6deg) scale(1.6); opacity: 0;
+  transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .2s;
+}
+.formacao .carimbo { font: 400 32px/1 var(--kanji); border-radius: 50%; }
+.passo.visivel .carimbo { transform: rotate(-6deg) scale(1); opacity: 1; }
+.quando { font: 700 13.5px var(--sans); color: var(--hanko); }
+.passo h3 { font: 800 clamp(19px, 2.6vw, 23px)/1.25 var(--sans); margin: 2px 0 10px; }
+.onde { font-weight: 600; color: var(--fraco); }
+.passo ul { list-style: none; display: grid; gap: 7px; max-width: 64ch; }
+.passo ul li { position: relative; padding-left: 20px; font-size: 15.5px; }
+.passo ul li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 9px; height: 4px; background: var(--sumi); border-radius: 40%; transform: rotate(-12deg); }
+
+/* ---------- rodapé no papel */
+.rodape { color: var(--fraco); }
+.chamada { color: var(--arroz); -webkit-text-stroke: 2px var(--sumi); text-shadow: 5px 5px 0 var(--hanko); }
+
+@media (max-width: 680px) {
+  .quem { grid-template-columns: 1fr; }
+  .hankos { justify-content: space-between; }
+  .hanko { width: 30%; }
+  .sol-sobre { right: 40%; top: 96px; }
+  .caminho { padding-left: 56px; }
+  .carimbo { left: -56px; width: 46px; height: 46px; font-size: 19px; }
+  .passo::before { left: -36px; }
+}
+@media (prefers-reduced-motion: reduce) { .passo::before, .carimbo { transition: none; } }

@@ -1,7 +1,7 @@
 // Baixa a fonte Yuji Syuku (OFL) recortada só com os caracteres usados no site.
 // Rodar de novo quando aparecer kanji/katakana novo:  node .dev/gera-kanji.js
 // (acrescente os caracteres na constante abaixo)
-const CARACTERES = "鬼道魂技証裏エリック滅ゴ";
+const CARACTERES = "鬼道魂技証裏エリック滅ゴ学";
 
 const fs = require("fs"), path = require("path");
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";

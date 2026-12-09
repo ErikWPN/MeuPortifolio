@@ -10,6 +10,7 @@
   <link rel="preload" href="fontes/yuji-syuku-kanji.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/sedgwick-ave-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="temas/tema-sobre.css">
 </head>
 <body data-pagina="sobre">
 
@@ -26,6 +27,20 @@
 
   <main>
     <header class="cabeca">
+      <svg class="sumi" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <filter id="pincel" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7"/>
+            <feDisplacementMap in="SourceGraphic" scale="9"/>
+          </filter>
+        </defs>
+        <g filter="url(#pincel)">
+          <path class="nevoa" d="M0 300V232l90-38 70 22 96-60 84 54 70-20 90 30 110-54 90 44 100-26v148z"/>
+          <path class="tinta" d="M220 300l148-170q8-6 14-2l8 8 9-9 10 7 10-8 9 7q7-4 14 2l158 165z"/>
+          <path class="neve" d="M368 130q8-6 14-2l8 8 9-9 10 7 10-8 9 7q7-4 14 2l30 34-20-6-14 14-14-12-12 16-14-14-12 12-12-14-14 10-18-4z"/>
+        </g>
+      </svg>
+      <button class="sol-sobre" id="sol-sobre" type="button" aria-label="Sol vermelho"></button>
       <span class="kanji" aria-hidden="true">道</span>
       <h1>sobre</h1>
       <p>Analista de TI que resolve no código. O caminho até aqui.</p>
@@ -33,15 +48,15 @@
 
     <section class="secao revela" id="quem">
       <h2 class="pixado">quem sou</h2>
-      <div class="sobre-grade">
-        <p id="bio" class="lambe bio"></p>
-        <div class="stats" id="stats"></div>
+      <div class="quem">
+        <p id="bio" class="bio-tinta"></p>
+        <div class="hankos" id="stats"></div>
       </div>
     </section>
 
-    <section class="secao revela" id="experiencia">
-      <h2 class="pixado">experiência</h2>
-      <ol id="lista-exp" class="linha-tempo exp"></ol>
+    <section class="secao" id="experiencia">
+      <h2 class="pixado revela">caminho</h2>
+      <ol id="lista-exp" class="caminho"></ol>
     </section>
   </main>
 
