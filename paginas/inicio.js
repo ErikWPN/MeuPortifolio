@@ -34,8 +34,19 @@
     sessionStorage.setItem("introVista", "1");
     if (veioDoNFC) toast("conectado via NFC");
   };
-  window.deveAbrir = () => !poucoMovimento && (!sessionStorage.getItem("introVista") || veioDoNFC);
-  if (!window.deveAbrir()) document.body.classList.remove("carregando");
+  // abertura completa: só para quem encostou no crachá NFC (?nfc=1) ou pediu (comando intro / toque longo no logo).
+  // Quem chega pelo link normal ganha uma entrada rápida em CSS (o GSAP nem carrega).
+  const pediu = sessionStorage.getItem("querIntro") === "1";
+  sessionStorage.removeItem("querIntro");
+  const abre = !poucoMovimento && (veioDoNFC || pediu);
+  window.deveAbrir = () => abre;
+  if (!abre) {
+    document.body.classList.remove("carregando");
+    if (!poucoMovimento) {
+      document.body.classList.add("entrada");
+      setTimeout(() => document.body.classList.remove("entrada"), 1600);
+    }
+  }
   digitaFrases();
 
   /* ----- segredo #1: ficar ~8 s sem mexer em nada faz subir o ゴゴゴ */

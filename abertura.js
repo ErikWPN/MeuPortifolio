@@ -52,7 +52,11 @@
 
   function montaSVG(vb) {
     // névoa do spray é o filtro mais caro: no celular fica só o traço
-    const nevoa = matchMedia("(pointer: coarse)").matches ? "" : ' filter="url(#ab-borrifo)"';
+    const toque = matchMedia("(pointer: coarse)").matches;
+    const nevoa = toque ? "" : ' filter="url(#ab-borrifo)"';
+    // leveza: filtros só onde o quadro não muda a cada instante; no celular, borda lisa na revelação e no derretimento
+    const asperoMasc = toque ? "" : ' filter="url(#ab-aspero)"';
+    const liquido = toque ? "" : ' filter="url(#ab-liquido)"';
     // pinceladas cobrindo toda a caixa visível
     let pin = "";
     for (let y = vb.y - 60, i = 0; y < vb.y + vb.h + 160; y += 220, i++) {
@@ -79,19 +83,19 @@
         <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/>
       </filter>
       <mask id="ab-derrete" maskUnits="userSpaceOnUse" x="${vb.x - 50}" y="${vb.y - 50}" width="${vb.w + 100}" height="${vb.h + 100}">
-        <g filter="url(#ab-liquido)" id="ab-colunas"></g>
+        <g${liquido} id="ab-colunas"></g>
       </mask>
-      <mask id="ab-mERIK" maskUnits="userSpaceOnUse" x="${vb.x}" y="${vb.y}" width="${vb.w}" height="${vb.h}"><path id="ab-sERIK" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" filter="url(#ab-aspero)"/></mask>
-      <mask id="ab-mWPN" maskUnits="userSpaceOnUse" x="${vb.x}" y="${vb.y}" width="${vb.w}" height="${vb.h}"><path id="ab-sWPN" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" filter="url(#ab-aspero)"/></mask>
+      <mask id="ab-mERIK" maskUnits="userSpaceOnUse" x="${vb.x}" y="${vb.y}" width="${vb.w}" height="${vb.h}"><path id="ab-sERIK" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"${asperoMasc}/></mask>
+      <mask id="ab-mWPN" maskUnits="userSpaceOnUse" x="${vb.x}" y="${vb.y}" width="${vb.w}" height="${vb.h}"><path id="ab-sWPN" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"${asperoMasc}/></mask>
     </defs>
-    <g mask="url(#ab-derrete)">
-      <g filter="url(#ab-aspero)" id="ab-pinceladas" fill="none" stroke="#9b5cff" stroke-linecap="round">${pin}</g>
+    <g id="ab-tudo">
+      <g id="ab-pinceladas" fill="none" stroke="#9b5cff" stroke-linecap="round">${pin}</g>
       <g${nevoa}>
         <g mask="url(#ab-mERIK)"><g id="ab-fundoERIK"></g><text id="ab-tERIK" x="400" y="250" text-anchor="middle" font-family="Sedgwick Ave Display" font-size="170" fill="#f4e6ff" stroke="#000" stroke-width="10" paint-order="stroke" transform="rotate(-4 400 230)">ERIK</text></g>
         <g mask="url(#ab-mWPN)"><g id="ab-fundoWPN"></g><path id="ab-tWPN" d="${window.WPN ? WPN.d : ""}" fill="#34e1ff" stroke="#000" stroke-width="10" paint-order="stroke" stroke-linejoin="round"/></g>
       </g>
-      <path id="ab-coroa" d="M392 132 l14 -46 l22 30 l18 -40 l18 40 l22 -30 l14 46 z" fill="none" stroke="#34e1ff" stroke-width="9" stroke-linejoin="round" transform="translate(-40 -6) rotate(-18 446 110)" filter="url(#ab-aspero)"/>
-      <g id="ab-pingos" filter="url(#ab-aspero)"></g>
+      <path id="ab-coroa" d="M392 132 l14 -46 l22 30 l18 -40 l18 40 l22 -30 l14 46 z" fill="none" stroke="#34e1ff" stroke-width="9" stroke-linejoin="round" transform="translate(-40 -6) rotate(-18 446 110)"/>
+      <g id="ab-pingos"></g>
     </g>
     <g id="ab-lata">
       <g transform="rotate(22)">
@@ -147,10 +151,10 @@
     // profundidade 3D: cópias deslocadas por trás de cada palavra
     ["ERIK", "WPN"].forEach((n) => {
       const t = $("#ab-t" + n), f = $("#ab-fundo" + n);
-      for (let i = 5; i >= 1; i--) {
+      for (let i = 3; i >= 1; i--) {
         const c = t.cloneNode(true); c.removeAttribute("id");
-        c.setAttribute("fill", i > 4 ? "#000" : "#2b1257");
-        c.setAttribute("transform", `translate(${i * 2.9} ${i * 2.9}) ` + (t.getAttribute("transform") || ""));
+        c.setAttribute("fill", i > 2 ? "#000" : "#2b1257");
+        c.setAttribute("transform", `translate(${i * 4.8} ${i * 4.8}) ` + (t.getAttribute("transform") || ""));
         f.appendChild(c);
       }
     });
@@ -166,7 +170,7 @@
       r.setAttribute("x", xx); r.setAttribute("y", vb.y - 40); r.setAttribute("width", 62); r.setAttribute("height", vb.h + 100); r.setAttribute("fill", "#fff");
       col.appendChild(r); cols.push(r);
     }
-    const pE = respingos($("#ab-tERIK"), "#f4e6ff", 18, vb), pW = respingos($("#ab-tWPN"), "#34e1ff", 18, vb);
+    const pE = respingos($("#ab-tERIK"), "#f4e6ff", 10, vb), pW = respingos($("#ab-tWPN"), "#34e1ff", 10, vb);
 
     const [topo, arco, lateral, lambe, cracha, desce] = pecasSite();
     const botoes = document.querySelectorAll("#hero-acoes > *");
@@ -180,6 +184,8 @@
     tl = gsap.timeline();
     // 1) pinceladas cobrindo a tela
     tl.to("#ab-pinceladas path", { drawSVG: "100%", duration: .55, ease: "power2.inOut", stagger: .1 }, 0);
+    const aspero = (sel) => () => $(sel)?.setAttribute("filter", "url(#ab-aspero)");
+    tl.add(aspero("#ab-pinceladas"), "+=0");
     tl.to("#ab-lata", { motionPath: { path: [{ x: cx - 280, y: meio - 190 }, { x: cx + 300, y: meio - 110 }, { x: cx - 200, y: meio + 100 }, { x: cx - 20, y: meio - 70 }], curviness: 1.4 }, duration: .9, ease: "power1.inOut" }, 0);
     // 2) ERIK em passadas, a lata seguindo a ponta
     tl.to(sE, { drawSVG: "100%", duration: 1.5, ease: "sine.inOut" }, .95);
@@ -193,8 +199,10 @@
     tl.fromTo(ov, { x: 0 }, { x: 4, yoyo: true, repeat: 5, duration: .04, ease: "none", clearProps: "x" }, 3.8);
     pW.forEach((o) => tl.to(o.g, { x: o.x, y: o.y, scale: 1, duration: .16, ease: "back.out(3)" }, 4.2 + Math.random() * .9));
     tl.to("#ab-coroa", { drawSVG: "100%", duration: .5, ease: "power2.inOut" }, 4.95);
+    tl.add(aspero("#ab-coroa"), 5.45);
     tl.to("#ab-lata", { x: vb.x + vb.w + 120, y: vb.y - 100, rotation: 40, duration: .6, ease: "power2.in" }, 5.0);
     // 4) derrete
+    tl.add(() => $("#ab-tudo").setAttribute("mask", "url(#ab-derrete)"), 5.6);
     tl.to(cols, { y: vb.h + 160, duration: () => .9 + Math.random() * .7, ease: "power2.in", stagger: { each: .025, from: "random" } }, 5.6);
     // 5) o site se monta por baixo
     tl.add(() => gsap.set(topo, { visibility: "visible" }), 5.6);

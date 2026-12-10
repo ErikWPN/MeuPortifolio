@@ -367,7 +367,7 @@
     intro: () => {
       fecha($("#modal-term"));
       if (window.Abertura) window.Abertura.roda(true);
-      else { sessionStorage.removeItem("introVista"); ir("index.html")(); }
+      else { sessionStorage.setItem("querIntro", "1"); ir("index.html")(); }
     },
     matrix: () => { out("wake up, neo…", "ok"); matrix(); },
     clear: () => { corpo.innerHTML = ""; },
@@ -417,8 +417,21 @@
     if (atalho && $("#modal-term").hidden) { e.preventDefault(); abreTerminal(); }
     if (e.key === "Escape") document.querySelectorAll(".modal:not([hidden])").forEach(fecha);
   });
-  let toques = 0, tq;
-  $("#logo")?.addEventListener("click", (e) => {
+  let toques = 0, tq, longo = 0, foiLongo = false;
+  // toque longo no logo: rever a abertura completa (no Início roda aqui; nas outras páginas vai para lá)
+  const logo = $("#logo");
+  logo?.addEventListener("pointerdown", () => {
+    foiLongo = false; clearTimeout(longo);
+    longo = setTimeout(() => {
+      foiLongo = true; toques = 0;
+      if (window.Abertura) window.Abertura.roda(true);
+      else { sessionStorage.setItem("querIntro", "1"); ir("index.html")(); }
+    }, 700);
+  });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => logo?.addEventListener(ev, () => clearTimeout(longo)));
+  logo?.addEventListener("contextmenu", (e) => e.preventDefault());
+  logo?.addEventListener("click", (e) => {
+    if (foiLongo) { foiLongo = false; e.preventDefault(); return; }
     toques++; clearTimeout(tq); tq = setTimeout(() => (toques = 0), 1500);
     if (toques >= 5) { toques = 0; e.preventDefault(); abreTerminal(); }
   });

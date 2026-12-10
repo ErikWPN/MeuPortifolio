@@ -18,7 +18,7 @@ const temWebGL = () => {
 // a abertura avisa quando o crachá deve cair (no mesmo ponto em que o 2D cairia)
 const quandoCair = () => new Promise((ok) => window.crachaSolto ? ok() : document.addEventListener("cracha-cai", ok, { once: true }));
 
-// leveza: o 2D faz a queda da abertura; o 3D (Three.js) só carrega depois que a abertura acaba
+// leveza: o 2D faz a queda da abertura/entrada; o 3D (Three.js) só carrega depois que ela acaba
 // e o navegador fica ocioso, e entra no lugar do 2D já pendurado (sem nova queda)
 const ocioso = () => new Promise((ok) => (window.requestIdleCallback ? requestIdleCallback(() => ok(), { timeout: 2500 }) : setTimeout(ok, 1200)));
 const fimDaAbertura = () => new Promise((ok) => {
@@ -26,8 +26,18 @@ const fimDaAbertura = () => new Promise((ok) => {
   new MutationObserver((_, mo) => { if (!document.body.classList.contains("carregando")) { mo.disconnect(); ok(); } })
     .observe(document.body, { attributes: true, attributeFilter: ["class"] });
 });
-if (caixa && !parado && !fraco && temWebGL()) {
-  fimDaAbertura().then(ocioso).then(() => {
+// pelo link normal (sem a abertura completa) o 3D espera o primeiro gesto da pessoa ou 8 s:
+// a primeira tela fica leve e o 2D, idêntico, segura o lugar até lá
+const primeiroGesto = () => new Promise((ok) => {
+  if (window.deveAbrir?.()) return ok();
+  const evs = ["pointerdown", "pointermove", "touchstart", "wheel", "scroll", "keydown"];
+  const vai = () => { clearTimeout(t); evs.forEach((ev) => removeEventListener(ev, vai, true)); ok(); };
+  const t = setTimeout(vai, 8000);
+  evs.forEach((ev) => addEventListener(ev, vai, { capture: true, passive: true }));
+});
+if (caixa && !parado && !fraco) {
+  fimDaAbertura().then(primeiroGesto).then(ocioso).then(() => {
+    if (!temWebGL()) throw new Error("sem WebGL");
     window.cracha3dVem = true;
     return inicia();
   }).catch((e) => {
