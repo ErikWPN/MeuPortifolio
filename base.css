@@ -376,48 +376,6 @@ body.carregando .menu9 { opacity: 0; pointer-events: none; }
 }
 .menu9 .dica.on { opacity: 1; transform: none; }
 
-/* ------------------------------------------------ CERTIFICADOS: ingressos de show */
-.carrossel { position: relative; margin: 0 calc(-1 * clamp(18px, 4vw, 32px)); }
-.car-trilho {
-  position: relative; display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory;
-  padding: 26px calc(50% - 150px) 34px; scrollbar-width: none;
-}
-.car-trilho::-webkit-scrollbar { display: none; }
-.cert {
-  flex: 0 0 300px; scroll-snap-align: center; position: relative; display: flex; min-height: 150px;
-  background: var(--papel); color: var(--tinta); border: 3px solid #000; box-shadow: 5px 5px 0 #000; cursor: pointer;
-  transform: scale(.88) rotate(-1deg); opacity: .55;
-  transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s, box-shadow .45s;
-}
-.cert.ativo { transform: scale(1) rotate(-1deg); opacity: 1; cursor: default; box-shadow: 7px 7px 0 var(--violeta); }
-.cert::before, .cert::after {          /* furos do picote */
-  content: ""; position: absolute; left: 76px; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--muro); border: 3px solid #000; z-index: 1;
-}
-.cert::before { top: -12px; } .cert::after { bottom: -12px; }
-.cert-logo {
-  flex: 0 0 86px; display: grid; place-items: center; border-right: 3px dashed #000;
-  background: hsl(var(--hue) 90% 78%);
-}
-.cert-logo img, .cert-logo svg { width: 46px; height: 46px; }
-.cert-logo svg { color: #000; }
-.cert-logo b { font: 800 14px var(--sans); }
-.cert-corpo { padding: 14px 14px 12px; display: flex; flex-direction: column; min-width: 0; }
-.cert-tec { font: 700 11px var(--sans); color: var(--violeta-esc); }
-.cert h3 { font: 800 15px/1.3 var(--sans); margin: 2px 0 4px; }
-.cert p { font: 600 12px var(--sans); opacity: .7; margin-bottom: 10px; }
-.cert a { margin-top: auto; align-self: flex-start; font: 800 12px var(--sans); text-decoration: none; color: #000; padding: 5px 10px; border: 2px solid #000; border-radius: 9px; background: var(--ciano); box-shadow: 2px 2px 0 #000; }
-.car-seta {
-  position: absolute; top: 50%; z-index: 2; transform: translateY(-50%);
-  width: 44px; height: 44px; border-radius: 50%; font: 800 24px/1 var(--sans);
-  background: var(--papel); color: #000; border: 3px solid #000; box-shadow: 3px 3px 0 #000;
-}
-.car-seta:active { transform: translate(2px, calc(-50% + 2px)); box-shadow: 1px 1px 0 #000; }
-.car-seta.esq { left: clamp(4px, 3vw, 24px); } .car-seta.dir { right: clamp(4px, 3vw, 24px); }
-@media (max-width: 620px) { .car-seta { display: none; } .cert { flex-basis: 270px; } .car-trilho { padding-left: calc(50% - 135px); padding-right: calc(50% - 135px); } }
-.car-pontos { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; }
-.car-pontos button { width: 9px; height: 9px; border-radius: 99px; background: #4a3a5c; border: 2px solid #000; transition: .3s; }
-.car-pontos button.ativo { width: 24px; background: var(--violeta); }
 
 /* durante a abertura o topo e o hero ficam escondidos; o GSAP mostra peça por peça */
 .montando .topo, .montando #arco, .montando #lateral, .montando #hero-lambe,

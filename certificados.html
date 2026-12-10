@@ -10,6 +10,7 @@
   <link rel="preload" href="fontes/yuji-syuku-kanji.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/sedgwick-ave-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="temas/tema-certificados.css">
 </head>
 <body data-pagina="certificados">
 
@@ -26,18 +27,14 @@
 
   <main>
     <header class="cabeca">
+      <svg class="anel" id="anel-runas" viewBox="0 0 200 200" aria-hidden="true"></svg>
       <span class="kanji" aria-hidden="true">証</span>
       <h1>certificados</h1>
-      <p>Cursos e eventos, cada um com a credencial.</p>
+      <p id="cert-resumo">Cursos e eventos, cada um com a credencial.</p>
     </header>
 
-    <section class="secao revela" id="certificados">
-      <div class="carrossel" id="carrossel">
-        <button class="car-seta esq" id="car-esq" type="button" aria-label="Anterior">‹</button>
-        <div class="car-trilho" id="car-trilho"></div>
-        <button class="car-seta dir" id="car-dir" type="button" aria-label="Próximo">›</button>
-      </div>
-      <div class="car-pontos" id="car-pontos"></div>
+    <section class="secao" id="certificados">
+      <div id="saloes"></div>
     </section>
   </main>
 

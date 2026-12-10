@@ -1,0 +1,93 @@
+/* ==========================================================
+   Certificados 証 · salão nórdico (homenagem, nenhum símbolo oficial)
+   pedra cinza, vermelho-sangue, couro; anel de runas rachado; pedras rúnicas
+   ========================================================== */
+:root {
+  --pedra: #2a2a2e; --osso: #e6dccb; --sangue: #b3161b; --couro: #7a4a2a; --musgo: #4a4c45;
+  --acento: var(--sangue); --texto: var(--osso); --fraco: #a69d8e;
+}
+body { background: var(--pedra); color: var(--osso); }
+body::before {
+  background:
+    radial-gradient(ellipse at 50% -10%, #b3161b26 0, transparent 55%),
+    radial-gradient(circle at 30% 40%, #ffffff06 0 1px, transparent 2px) 0 0 / 9px 11px,
+    radial-gradient(circle at 70% 70%, #00000030 0 2px, transparent 3px) 0 0 / 23px 19px,
+    linear-gradient(180deg, #303036, #1f1f23);
+}
+::selection { background: var(--sangue); color: var(--osso); }
+:focus-visible { outline-color: var(--osso); }
+.topo { background: linear-gradient(180deg, #2a2a2ef2, #2a2a2eb0); }
+.topo nav a { color: var(--osso); }
+.topo nav a:hover { color: #ff5a4f; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- cabeça: 証 vermelho dentro do anel de runas rachado */
+.cabeca .kanji { color: var(--sangue); text-shadow: 10px 10px 0 #000; }
+.cabeca h1 { color: var(--osso); }
+.cabeca p { color: var(--osso); text-shadow: 0 0 8px #000, 2px 2px 0 #000; }
+.anel {
+  position: absolute; z-index: -2; pointer-events: none;
+  width: clamp(300px, 80vw, 680px); right: calc(clamp(220px, 62vw, 560px) * .42 - clamp(300px, 80vw, 680px) / 2);
+  top: 50%; translate: 0 -50%;
+}
+.anel g { transform-origin: 100px 100px; animation: gira 90s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.anel .aro { fill: none; stroke: #6d6a66; stroke-width: 2.4; }
+.anel .runa { fill: none; stroke: #8f8a83; stroke-width: 1.6; stroke-linecap: square; stroke-linejoin: miter; }
+.anel .racha { fill: none; stroke: var(--sangue); stroke-width: 2; stroke-linejoin: bevel; }
+
+/* ---------- salões por ano */
+.salao + .salao { margin-top: 64px; }
+.salao .ano {
+  display: flex; align-items: baseline; gap: 14px; margin-bottom: 26px;
+  font: 400 clamp(44px, 8vw, 72px)/1 var(--grafite); color: var(--osso);
+  -webkit-text-stroke: 1.5px #000; paint-order: stroke; text-shadow: 4px 4px 0 #000;
+}
+.salao .ano span { font: 600 14px var(--sans); color: var(--fraco); -webkit-text-stroke: 0; text-shadow: none; }
+.salao .ano::after { content: ""; flex: 1; align-self: center; height: 3px; background: linear-gradient(90deg, var(--sangue), transparent); }
+
+.pedras { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 26px 18px; }
+.pedra {
+  position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 26px 18px 18px;
+  border: 3px solid #000; border-radius: 46% 46% 8px 8px / 22% 22% 8px 8px;
+  background:
+    radial-gradient(circle at 25% 30%, #ffffff0d 0 1px, transparent 2px) 0 0 / 7px 9px,
+    radial-gradient(circle at 60% 60%, #0000002a 0 1.5px, transparent 3px) 0 0 / 13px 11px,
+    linear-gradient(165deg, #55555a, #3b3b40 55%, #2e2e33);
+  box-shadow: inset 0 3px 0 #ffffff14, inset 0 -6px 0 #00000040, 6px 6px 0 #000;
+  transition: transform .2s ease-out, box-shadow .2s;
+}
+.pedra:nth-child(3n+2) { border-radius: 40% 52% 8px 8px / 20% 25% 8px 8px; }
+.pedra:nth-child(3n) { border-radius: 52% 40% 8px 8px / 25% 20% 8px 8px; }
+/* entalhe: a logo fica cavada na pedra, sem cor, até a pessoa chegar perto */
+.entalhe { width: 58px; height: 58px; display: grid; place-items: center; margin-bottom: 14px; color: #1d1d20; }
+.entalhe img, .entalhe svg { width: 46px; height: 46px; filter: brightness(0) opacity(.75) drop-shadow(0 1.5px 0 #ffffff30); transition: filter .25s; }
+.entalhe svg { filter: drop-shadow(0 1.5px 0 #ffffff30); }
+.entalhe b { font: 800 15px var(--sans); color: #1d1d20; }
+.pedra h3 { font: 700 15px/1.35 var(--sans); color: var(--osso); }
+.pedra p { font: 600 12.5px var(--sans); color: var(--fraco); margin: 6px 0 14px; }
+.pedra a {
+  margin-top: auto; font: 800 12.5px var(--sans); color: var(--osso); text-decoration: none;
+  padding: 6px 12px; background: var(--sangue); border: 2px solid #000; box-shadow: 2px 2px 0 #000;
+}
+.pedra a:hover { background: #d4241f; }
+.pedra a:active { translate: 2px 2px; box-shadow: none; }
+@media (hover: hover) {
+  .pedra:hover { transform: translateY(-4px); box-shadow: inset 0 3px 0 #ffffff14, inset 0 -6px 0 #00000040, 6px 10px 0 #000, 0 0 0 2px var(--sangue); }
+  .pedra:hover .entalhe img { filter: none; }
+  .pedra:hover .entalhe svg { color: var(--osso); }
+}
+.pedra:focus-within { box-shadow: inset 0 3px 0 #ffffff14, inset 0 -6px 0 #00000040, 6px 6px 0 #000, 0 0 0 2px var(--osso); }
+
+@media (max-width: 480px) {
+  .pedras { grid-template-columns: 1fr 1fr; gap: 18px 12px; }
+  .pedra { padding: 20px 10px 14px; }
+  .pedra h3 { font-size: 13.5px; }
+  .entalhe { width: 46px; height: 46px; }
+  .entalhe img, .entalhe svg { width: 36px; height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anel g { animation: none; }
+  .pedra { transition: none; }
+}
