@@ -1,0 +1,110 @@
+/* ==========================================================
+   Projetos 魂 · mundo espiritual (homenagem a Bleach, sem nada copiado)
+   noite azul, 魂 em chamas azuis, borboletas pretas, missões
+   ========================================================== */
+:root {
+  --noite: #0b1020; --osso: #ece6da; --chama: #3aa0ff; --reiatsu: #9fe3ff;
+  --acento: var(--chama); --texto: var(--osso); --fraco: #93a3c4;
+}
+body { background: var(--noite); color: var(--osso); }
+body::before {
+  background:
+    radial-gradient(ellipse at 70% 0%, #1b2d5c 0, transparent 60%),
+    radial-gradient(circle at 20% 30%, #ffffff07 0 1px, transparent 2px) 0 0 / 13px 13px,
+    linear-gradient(180deg, #0d1428, #070a14);
+}
+::selection { background: var(--chama); color: var(--noite); }
+:focus-visible { outline-color: var(--reiatsu); }
+.topo { background: linear-gradient(180deg, #0b1020f0, #0b1020a0); }
+.topo nav a { color: var(--osso); }
+.topo nav a:hover { color: var(--reiatsu); }
+
+/* ---------- cabeça: 魂 em osso com aura azul, chamas subindo, borboletas pretas */
+.cabeca .kanji {
+  color: var(--osso); -webkit-text-stroke: 0;
+  text-shadow: 0 0 24px #3aa0ffaa, 0 0 70px #3aa0ff66;
+}
+.cabeca h1 { color: var(--osso); -webkit-text-stroke: 0; text-shadow: 0 0 18px #3aa0ff88, 4px 4px 0 #000; }
+.cabeca { overflow: visible; }
+.cabeca p { color: var(--reiatsu); margin-top: 30px; }
+
+.chamas { position: absolute; right: 8%; bottom: 14%; width: min(420px, 60vw); height: 60%; z-index: -2; pointer-events: none; }
+.chamas i {
+  position: absolute; bottom: 0; width: 34%; aspect-ratio: .7;
+  background: radial-gradient(ellipse at 50% 70%, #9fe3ff 0, #3aa0ff 35%, transparent 70%);
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  filter: blur(10px); opacity: 0; animation: chama 2.8s ease-in infinite;
+}
+.chamas i:nth-child(1) { left: 4%; animation-delay: 0s; }
+.chamas i:nth-child(2) { left: 24%; animation-delay: .6s; width: 40%; }
+.chamas i:nth-child(3) { left: 46%; animation-delay: 1.2s; }
+.chamas i:nth-child(4) { left: 64%; animation-delay: 1.8s; width: 30%; }
+.chamas i:nth-child(5) { left: 34%; animation-delay: 2.3s; width: 28%; }
+@keyframes chama {
+  0% { opacity: 0; transform: translateY(10%) scale(1); }
+  25% { opacity: .75; }
+  100% { opacity: 0; transform: translateY(-85%) scale(.45); }
+}
+
+.borboletas { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.borboleta { position: absolute; width: 86px; overflow: visible; fill: #05060c; pointer-events: auto; filter: drop-shadow(0 0 5px #3aa0ffcc); }
+.borboleta .asa use { stroke: var(--reiatsu); stroke-width: 1.2; }
+.borboleta .antena { fill: none; stroke: #05060c; stroke-width: 2; stroke-linecap: round; }
+.borboleta .asa { transform-box: view-box; transform-origin: 0 0; animation: bate .5s ease-in-out infinite alternate; }
+.borboleta .asa.e { animation-name: bate-e; }
+@keyframes bate { from { transform: scaleX(1); } to { transform: scaleX(.3); } }
+@keyframes bate-e { from { transform: scaleX(-1); } to { transform: scaleX(-.3); } }
+.b1 { left: 12%; top: 26%; animation: voa1 16s ease-in-out infinite; }
+.b2 { left: 50%; top: 18%; width: 64px; animation: voa2 21s ease-in-out infinite; }
+.b3 { left: 30%; top: 58%; width: 52px; animation: voa1 25s ease-in-out infinite reverse; }
+.b2 .asa { animation-duration: .6s; } .b3 .asa { animation-duration: .45s; }
+@keyframes voa1 { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 33% { transform: translate(90px, -50px) rotate(10deg); } 66% { transform: translate(-40px, -90px) rotate(-14deg); } }
+@keyframes voa2 { 0%, 100% { transform: translate(0, 0) rotate(6deg); } 50% { transform: translate(-120px, 60px) rotate(-10deg); } }
+
+/* ---------- abas: barra fina com brilho azul na ativa */
+.abas { gap: 4px; border-bottom: 1px solid #9fe3ff33; }
+.aba {
+  clip-path: none; transform: none; background: none; color: var(--fraco);
+  padding: 10px 16px; font-size: 15px; border-bottom: 3px solid transparent; margin-bottom: -1px;
+}
+.aba:nth-child(2) { transform: none; }
+.aba:hover { background: none; color: var(--osso); }
+.aba.ativa { background: none; color: var(--reiatsu); border-bottom-color: var(--chama); text-shadow: 0 0 12px #3aa0ff99; }
+
+/* ---------- missões */
+.missoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 22px; }
+.missao {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  padding: 22px 22px 20px 26px; color: var(--osso);
+  background: linear-gradient(160deg, #131c38, #0b1020 70%);
+  border: 1px solid #9fe3ff2e; border-left: 4px solid var(--chama);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+  animation: surge .5s cubic-bezier(.2,.8,.3,1) backwards; animation-delay: calc(var(--i) * 60ms);
+  transition: border-color .2s, background .2s;
+}
+.missao::after { content: ""; position: absolute; top: 0; right: 0; width: 31px; height: 1px; background: #9fe3ff55; transform: rotate(45deg); transform-origin: 0 0; }
+.missao:hover { border-color: #9fe3ff88; border-left-color: var(--reiatsu); background: linear-gradient(160deg, #182447, #0b1020 70%); }
+@keyframes surge { from { opacity: 0; transform: translateY(14px); } }
+.contexto { font: 600 13px var(--sans); color: var(--fraco); }
+.estado { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; color: var(--noite); background: var(--reiatsu); font-size: 12px; }
+.missao h3 { font: 800 20px/1.25 var(--sans); }
+.missao > p:not(.contexto) { font-size: 15px; line-height: 1.6; color: #cfd6e6; }
+.reiatsu { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+.reiatsu li { font: 600 12.5px var(--sans); padding: 3px 10px; border-radius: 99px; color: var(--reiatsu); border: 1px solid #9fe3ff55; background: #3aa0ff14; }
+.acoes-m { display: flex; gap: 18px; padding-top: 6px; }
+.acoes-m a { font: 700 14px var(--sans); color: var(--osso); text-decoration: underline 2px var(--chama); text-underline-offset: 5px; }
+.acoes-m a:hover { color: var(--reiatsu); }
+.breve { font: 600 13px var(--sans); color: var(--fraco); }
+
+/* ---------- rodapé */
+.chamada { color: var(--osso); -webkit-text-stroke: 0; text-shadow: 0 0 20px #3aa0ffaa, 4px 4px 0 #000; }
+
+@media (max-width: 680px) {
+  .chamas { right: -4%; bottom: 20%; }
+  .b2 { left: 70%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chamas i { animation: none; opacity: .45; }
+  .borboleta, .borboleta .asa { animation: none; }
+  .missao { animation: none; }
+}

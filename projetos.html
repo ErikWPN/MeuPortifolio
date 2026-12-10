@@ -10,6 +10,7 @@
   <link rel="preload" href="fontes/yuji-syuku-kanji.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/sedgwick-ave-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="temas/tema-projetos.css">
 </head>
 <body data-pagina="projetos">
 
@@ -26,9 +27,18 @@
 
   <main>
     <header class="cabeca">
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <symbol id="asa" viewBox="0 -12 50 60"><path d="M2 20C10-6 40-12 46 2c4 12-12 20-40 22zM4 24c20 2 32 12 26 24-4 8-16 4-20-4l6 16-10-18c-2-8-3-12-2-18z"/></symbol>
+      </svg>
+      <div class="chamas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <span class="kanji" aria-hidden="true">魂</span>
       <h1>projetos</h1>
       <p>Da faculdade, de casa e do trabalho.</p>
+      <div class="borboletas" aria-hidden="true">
+        <svg class="borboleta b1" viewBox="-50 -30 100 76"><g class="asa d"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><g class="asa e"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><ellipse cx="0" cy="12" rx="3" ry="14"/><path class="antena" d="M-1 0q-5-12-12-16M1 0q5-12 12-16"/></svg>
+        <svg class="borboleta b2" viewBox="-50 -30 100 76"><g class="asa d"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><g class="asa e"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><ellipse cx="0" cy="12" rx="3" ry="14"/><path class="antena" d="M-1 0q-5-12-12-16M1 0q5-12 12-16"/></svg>
+        <svg class="borboleta b3" viewBox="-50 -30 100 76"><g class="asa d"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><g class="asa e"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><ellipse cx="0" cy="12" rx="3" ry="14"/><path class="antena" d="M-1 0q-5-12-12-16M1 0q5-12 12-16"/></svg>
+      </div>
     </header>
 
     <section class="secao revela" id="lista-projetos">
@@ -37,7 +47,7 @@
         <button class="aba" data-aba="pessoais" role="tab" type="button">pessoais</button>
         <button class="aba" data-aba="trabalho" role="tab" type="button">trabalho</button>
       </div>
-      <div class="cards" id="cards"></div>
+      <div class="missoes" id="cards"></div>
     </section>
   </main>
 
