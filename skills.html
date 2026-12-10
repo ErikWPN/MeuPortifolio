@@ -10,6 +10,7 @@
   <link rel="preload" href="fontes/yuji-syuku-kanji.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/sedgwick-ave-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="temas/tema-skills.css">
 </head>
 <body data-pagina="skills">
 
@@ -28,19 +29,13 @@
     <header class="cabeca">
       <span class="kanji" aria-hidden="true">技</span>
       <h1>skills</h1>
-      <p>Toque numa tecnologia para ver onde usei, o que estudei e os certificados.</p>
+      <p>Cada escudo é uma tecnologia. Toque num deles para ver onde usei, o que estudei e os certificados.</p>
     </header>
 
-    <section class="secao revela" id="skills">
-      <div class="tec-cena">
-        <div class="tec-visor" aria-live="polite">
-          <span class="tec-prompt">&gt;</span> <b id="tec-nome">passe o mouse ou toque numa tecla</b>
-          <span id="tec-nivel" class="tec-nivel"></span>
-        </div>
-        <div class="tec-base" id="teclado"></div>
-        <p class="tec-legenda"><i class="dia"></i> uso no dia a dia &nbsp; <i class="dev"></i> em desenvolvimento &nbsp;·&nbsp; toque numa tecla para ver mais</p>
-      </div>
-      <div class="tec-painel lambe" id="tec-painel" hidden aria-live="polite"></div>
+    <section class="secao" id="skills">
+      <p class="legenda-perk"><span class="cheio"></span>aceso: uso no dia a dia <span class="enchendo"></span>enchendo: em desenvolvimento</p>
+      <div class="arsenal" id="arsenal"></div>
+      <div class="perk-painel" id="perk-painel" hidden aria-live="polite"></div>
       <div id="lista-skills" class="skills mais"></div>
     </section>
   </main>

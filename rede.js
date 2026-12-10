@@ -16,7 +16,7 @@
   const toque = matchMedia("(pointer: coarse)").matches;
   const MAX_PONTOS = toque ? 80 : 140, MAX_MARCAS = toque ? 12 : 30;
   // onde tocar NÃO pixa: tudo que é conteúdo ou controle
-  const NAO_PIXA = "a,button,input,label,textarea,select,p,h1,h2,h3,h4,li,kbd,.lambe,.card,.cert,.tecla,.tec-cena,.tec-painel,.chips,.stat,.rede,.abas,.modal,.menu9,.topo,.cracha2d,.c3-alca,#abertura,.carrossel,.car-pontos,.acoes";
+  const NAO_PIXA = "a,button,input,label,textarea,select,p,h1,h2,h3,h4,li,kbd,.lambe,.card,.cert,.escudo,.arsenal,.perk-painel,.chips,.stat,.rede,.abas,.modal,.menu9,.topo,.cracha2d,.c3-alca,#abertura,.carrossel,.car-pontos,.acoes";
 
   let W = 0, H = 0, dpr = 1, grad = null, P = [];
   const voando = [], marcas = [];

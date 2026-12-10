@@ -1,0 +1,140 @@
+/* ==========================================================
+   Skills 技 · perks de zumbi (homenagem, nenhum símbolo oficial)
+   bunker escuro, gosma verde, escudos que acendem ou enchem
+   ========================================================== */
+:root {
+  --bunker: #0d0f0a; --osso: #e9ecdf; --toxina: #7dff3a; --alerta: #ffd23a; --musgo: #2a3120;
+  --acento: var(--toxina); --texto: var(--osso); --fraco: #9aa38a;
+}
+body { background: var(--bunker); color: var(--osso); }
+body::before {
+  background:
+    radial-gradient(ellipse at 80% 18%, #7dff3a1c 0, transparent 55%),
+    radial-gradient(ellipse at 10% 100%, #ffd23a10 0, transparent 50%),
+    repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #11140d, #080906);
+}
+::selection { background: var(--toxina); color: #000; }
+:focus-visible { outline-color: var(--alerta); }
+.topo { background: linear-gradient(180deg, #0d0f0af2, #0d0f0ab0); }
+.topo nav a { color: var(--osso); }
+.topo nav a:hover { color: var(--toxina); }
+/* gosma escorrendo da barra do topo */
+.topo::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 26px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 26'%3E%3Cpath d='M-3-2H183V5H180C168 5 164 6 163 11 162 17 156 17 155 11 154 6 140 5 124 6 112 7 110 9 109 15 108 23 99 23 98 15 97 9 88 6 70 6 58 6 54 7 53 10 52 13 47 13 46 10 45 7 36 5 22 6 13 7 11 9 10 14 9 21 2 21 1 14 1 9 0 7 0 6Z' fill='%237dff3a' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 -1px / 180px 26px;
+}
+
+/* ---------- cabeça: 技 aceso como letreiro de máquina */
+.cabeca .kanji {
+  color: var(--toxina);
+  text-shadow: 10px 10px 0 #000, 0 0 60px #7dff3a66;
+  animation: pisca 7s steps(1) infinite;
+}
+@keyframes pisca { 0%, 91%, 94%, 97%, 100% { opacity: 1; } 92%, 96% { opacity: .55; } }
+.cabeca h1 { color: var(--osso); }
+.cabeca p { color: var(--osso); text-shadow: 0 0 6px #000, 0 0 14px #000, 2px 2px 0 #000; }
+
+/* ---------- legenda */
+.legenda-perk { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; font-size: 13.5px; color: var(--fraco); margin-bottom: 30px; }
+.legenda-perk span { width: 12px; height: 14px; clip-path: polygon(50% 0, 100% 14%, 100% 58%, 50% 100%, 0 58%, 0 14%); }
+.legenda-perk span + span, .legenda-perk .enchendo { margin-left: 10px; }
+.legenda-perk .cheio { background: var(--toxina); }
+.legenda-perk .enchendo { background: linear-gradient(to top, var(--alerta) 0 45%, #3a4030 45%); }
+
+/* ---------- arsenal de escudos */
+.arsenal {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 22px 14px; width: min(820px, 100%); margin: 0 auto;
+}
+.escudo {
+  --borda: #000; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--osso); cursor: pointer; touch-action: manipulation;
+  transition: transform .18s ease-out, filter .18s;
+}
+.brasao {
+  position: relative; display: grid; place-items: center; width: 78px; aspect-ratio: .86;
+  background: var(--borda);
+  clip-path: polygon(50% 0, 100% 14%, 100% 58%, 50% 100%, 0 58%, 0 14%);
+}
+/* aro claro e miolo, recortados com a mesma silhueta */
+.brasao::before, .brasao::after { content: ""; position: absolute; clip-path: inherit; }
+.brasao::before { inset: 4px; background: linear-gradient(160deg, #f4f7ea, #9aa38a); }
+.brasao::after { inset: 8px; }
+.escudo.dia .brasao::after {
+  background: radial-gradient(circle at 50% 30%, #d4ffb0 0, transparent 45%), linear-gradient(170deg, #9dff62, #5fd41e 60%, #2f7a0c);
+}
+.escudo.dev .brasao::after {
+  background:
+    linear-gradient(to top, transparent 44%, #fff3b8 44% 47%, transparent 47%),
+    linear-gradient(to top, #ffd23a 0, #e6a915 44%, #262b1c 44%, #1a1d13);
+}
+.brasao img, .brasao b { position: relative; z-index: 1; }
+.brasao img { width: 40px; height: 40px; object-fit: contain; pointer-events: none; }
+.escudo.dia .brasao img { filter: brightness(0); }
+.escudo.dev .brasao img { filter: brightness(0) invert(1) drop-shadow(1px 1px 0 #000) drop-shadow(-1px -1px 0 #000); }
+.brasao b { font: 700 15px var(--mono); color: #000; }
+.escudo.dev .brasao b { color: var(--osso); }
+.escudo .nome { font: 600 12.5px/1.2 var(--sans); text-align: center; }
+
+@media (hover: hover) {
+  .escudo:not(.vazio):hover { transform: translateY(-5px); }
+  .escudo.dia:hover { filter: drop-shadow(0 0 12px #7dff3aaa); }
+  .escudo.dev:hover { filter: drop-shadow(0 0 12px #ffd23a99); }
+}
+.escudo.sel { transform: translateY(-5px); }
+.escudo.sel .brasao { --borda: var(--alerta); }
+.escudo.sel .nome { color: var(--alerta); }
+.escudo:focus-visible { outline: none; }
+.escudo:focus-visible .brasao { --borda: var(--alerta); }
+.escudo:focus-visible .nome { text-decoration: underline 2px var(--alerta); text-underline-offset: 3px; }
+
+/* o vazio: ainda ninguém sabe o que vai dentro */
+.escudo.vazio { cursor: default; opacity: .55; }
+.escudo.vazio .brasao::before { background: #3a4030; }
+.escudo.vazio .brasao::after { background: #14170f; }
+.escudo.vazio .brasao b { color: var(--fraco); font-size: 22px; }
+.escudo.vazio .nome { color: var(--fraco); }
+
+/* ---------- painel do escudo aberto */
+.perk-painel {
+  scroll-margin-top: 80px; width: min(780px, 100%); margin: 38px auto 0; padding: 20px 22px;
+  background: #151910; border: 3px solid #000; box-shadow: 7px 7px 0 var(--toxina);
+}
+.perk-painel.abrindo { animation: sobe .35s cubic-bezier(.3,1.4,.5,1); }
+@keyframes sobe { from { opacity: 0; transform: translateY(14px); } }
+.pp-topo { display: flex; align-items: center; gap: 14px; }
+.escudo.mini { cursor: default; flex: none; }
+.escudo.mini .brasao { width: 56px; }
+.escudo.mini .brasao img { width: 28px; height: 28px; }
+.pp-topo h3 { font: 400 34px/1 var(--grafite); margin-bottom: 6px; }
+.nivel { font: 700 11.5px var(--sans); padding: 2px 9px; border-radius: 99px; border: 2px solid #000; color: #000; }
+.nivel.dia { background: var(--toxina); }
+.nivel.dev { background: var(--alerta); }
+.pp-fechar { margin-left: auto; align-self: flex-start; font-size: 30px; line-height: 1; color: var(--osso); padding: 0 6px; }
+.pp-resumo { margin: 16px 0 4px; font-size: 15.5px; max-width: 62ch; }
+.pp-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+.pp-bloco { padding: 12px 14px; background: #0d0f0a; border: 1px solid #2f3824; border-left: 3px solid var(--toxina); }
+.pp-bloco h4 { font: 800 13px var(--sans); color: var(--toxina); margin-bottom: 8px; }
+.pp-bloco h4 span { color: var(--fraco); font-weight: 600; }
+.pp-bloco .chips span { font-size: 12.5px; padding: 3px 10px; box-shadow: none; background: var(--musgo); color: var(--osso); border: 1px solid #3f4a30; }
+.pp-bloco ul { list-style: none; display: grid; gap: 9px; }
+.pp-bloco li { font-size: 14px; line-height: 1.45; padding-left: 14px; position: relative; }
+.pp-bloco li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; background: var(--toxina); }
+.pp-bloco li em { display: block; font-style: normal; font-size: 12px; color: var(--fraco); }
+.pp-bloco a { color: var(--osso); text-decoration-color: var(--toxina); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.pp-bloco a:hover { color: var(--toxina); }
+
+/* ---------- "e também" */
+.skills h3 { color: var(--alerta); }
+.skills .chips span { background: var(--musgo); color: var(--osso); border-color: #000; box-shadow: 2px 2px 0 #000; }
+
+@media (max-width: 420px) {
+  .arsenal { grid-template-columns: repeat(3, 1fr); gap: 18px 8px; }
+  .brasao { width: 70px; }
+  .brasao img { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cabeca .kanji { animation: none; }
+  .escudo, .perk-painel.abrindo { transition: none; animation: none; }
+}
