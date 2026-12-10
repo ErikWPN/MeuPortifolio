@@ -6,7 +6,7 @@
   let secreta = false;
   const cardSecreto = () => `<article class="missao secreta">
         <p class="contexto">segredo <span class="estado">${P.achados().length}/8</span></p>
-        <h3>Missão secreta</h3>
+        <h2>Missão secreta</h2>
         <p>Achar os 8 segredos escondidos no site. Quem completa abre o portal 裏 no rodapé.</p>
         <ul class="reiatsu"><li>paciência</li><li>curiosidade</li></ul>
       </article>`;
@@ -20,7 +20,7 @@
       const contexto = (p.empresa ? esc(p.empresa) : "") + (p.status ? ` <span class="estado">${esc(p.status)}</span>` : "");
       return `<article class="missao" style="--i:${i}">
         ${contexto ? `<p class="contexto">${contexto}</p>` : ""}
-        <h3>${esc(p.titulo)}</h3>
+        <h2>${esc(p.titulo)}</h2>
         <p>${esc(p.descricao)}</p>
         <ul class="reiatsu">${(p.tags || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
         ${acoes ? `<div class="acoes-m">${acoes}</div>` : ""}

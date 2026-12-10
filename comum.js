@@ -268,7 +268,17 @@
     return `<button type="button" class="${ic === "x" ? "centro" : ""}" style="--x:${x};--y:${y};--i:${i}" aria-label="${nome}" data-i="${i}"><svg viewBox="0 0 24 24">${IC[ic]}</svg></button>`;
   }).join("");
   const dica = document.createElement("span"); dica.className = "dica"; menu9.appendChild(dica);
-  function menu9Abre(sim) { menu9.classList.toggle("aberto", sim); menu9.setAttribute("aria-expanded", sim); if (!sim) dica.classList.remove("on"); }
+  // fechado, os 9 pontinhos são só o ícone: o próprio menu recebe o foco/toque (alvo grande) e os botões ficam inertes
+  function menu9Abre(sim) {
+    menu9.classList.toggle("aberto", sim); menu9.setAttribute("aria-expanded", sim);
+    grade9.inert = !sim; menu9.tabIndex = sim ? -1 : 0;
+    if (!sim) dica.classList.remove("on"); else grade9.querySelector("button")?.focus({ preventScroll: true });
+  }
+  grade9.inert = true; menu9.tabIndex = 0;
+  menu9.addEventListener("keydown", (e) => {
+    if (!menu9.classList.contains("aberto") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); menu9Abre(true); }
+    if (e.key === "Escape" && menu9.classList.contains("aberto")) { menu9Abre(false); menu9.focus(); }
+  });
   menu9.addEventListener("click", (e) => {
     if (!menu9.classList.contains("aberto")) { menu9Abre(true); return; }
     const b = e.target.closest("button[data-i]"); if (!b) return;

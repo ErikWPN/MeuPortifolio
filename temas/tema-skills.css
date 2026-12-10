@@ -73,7 +73,7 @@ body::before {
 .brasao img { width: 40px; height: 40px; object-fit: contain; pointer-events: none; }
 .escudo.dia .brasao img { filter: brightness(0); }
 .escudo.dev .brasao img { filter: brightness(0) invert(1) drop-shadow(1px 1px 0 #000) drop-shadow(-1px -1px 0 #000); }
-.brasao b { font: 700 15px var(--mono); color: #000; }
+.brasao b { font: 800 15px var(--sans); color: #000; }
 .escudo.dev .brasao b { color: var(--osso); }
 .escudo .nome { font: 600 12.5px/1.2 var(--sans); text-align: center; }
 
@@ -148,3 +148,6 @@ body::before {
 .escudo.vazio.acordou .brasao img { width: 54px; height: 54px; filter: none; animation: pixa .4s ease-out; }
 .escudo.vazio.acordou .nome { color: var(--alerta); }
 @media (prefers-reduced-motion: reduce) { .escudo.vazio.treme, .escudo.vazio.acordou .brasao img { animation: none; } }
+
+/* "e também" é h2 (ordem dos títulos), mas com o visual pequeno */
+.skills h2 { display: block; font: 400 26px var(--grafite); color: var(--alerta); -webkit-text-stroke: 0; text-shadow: none; margin-bottom: 10px; }

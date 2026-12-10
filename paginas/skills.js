@@ -9,7 +9,7 @@
   const nomes = (D.teclado || []).map((t) => t.nome.toLowerCase());
   const extras = D.conhecimentos.flatMap((g) => g.itens).filter((s) => !nomes.some((n) => s.toLowerCase().includes(n)));
   $("#lista-skills").innerHTML = extras.length
-    ? `<div><h3>e também</h3><div class="chips">${extras.map((s) => `<span>${esc(s)}</span>`).join("")}</div></div>`
+    ? `<div><h2>e também</h2><div class="chips">${extras.map((s) => `<span>${esc(s)}</span>`).join("")}</div></div>`
     : "";
 
   /* ===================================================== ESCUDOS */

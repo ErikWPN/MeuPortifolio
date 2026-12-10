@@ -18,13 +18,23 @@ const temWebGL = () => {
 // a abertura avisa quando o crachá deve cair (no mesmo ponto em que o 2D cairia)
 const quandoCair = () => new Promise((ok) => window.crachaSolto ? ok() : document.addEventListener("cracha-cai", ok, { once: true }));
 
+// leveza: o 2D faz a queda da abertura; o 3D (Three.js) só carrega depois que a abertura acaba
+// e o navegador fica ocioso, e entra no lugar do 2D já pendurado (sem nova queda)
+const ocioso = () => new Promise((ok) => (window.requestIdleCallback ? requestIdleCallback(() => ok(), { timeout: 2500 }) : setTimeout(ok, 1200)));
+const fimDaAbertura = () => new Promise((ok) => {
+  if (!document.body.classList.contains("carregando")) return ok();
+  new MutationObserver((_, mo) => { if (!document.body.classList.contains("carregando")) { mo.disconnect(); ok(); } })
+    .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+});
 if (caixa && !parado && !fraco && temWebGL()) {
-  window.cracha3dVem = true;
-  c2d.classList.add("some");                 // o 2D sai de cena desde já (a abertura não derruba ele)
-  inicia().catch((e) => {
+  fimDaAbertura().then(ocioso).then(() => {
+    window.cracha3dVem = true;
+    return inicia();
+  }).catch((e) => {
     console.warn("crachá 3D indisponível, fica o 2D:", e?.message || e);
     window.cracha3dVem = false;
     c2d.classList.remove("some");
+    caixa.classList.remove("pronto");
   });
 }
 
@@ -175,10 +185,15 @@ async function inicia() {
     const ax = W / 2;
     if (P.length) { const dx = ax - P[0].x; [...P, C].forEach((p) => { p.x += dx; p.px += dx; }); }
   }
-  function solta() {
+  function solta(pendurado = false) {
     medidas();                                    // confere a posição do canvas (fontes/layout já assentaram)
     const ax = W / 2;
     const seg = fio / SEG;
+    if (pendurado) {                              // entra no lugar do 2D: fita reta e cartão parado embaixo
+      P = Array.from({ length: SEG + 1 }, (_, i) => { const y = -10 * s + i * seg * .97; return { x: ax, y, px: ax, py: y }; });
+      const u = P[SEG]; C = { x: ax, y: u.y + ch / 2, px: ax, py: u.y + ch / 2 };
+      caiu = true; cartao.visible = fita.visible = true; acorda(); return;
+    }
     // fita esticada para cima e um pouco de lado: cai como chicote e balança
     P = Array.from({ length: SEG + 1 }, (_, i) => { const x = ax + i * seg * .35, y = -10 * s - i * seg * .94; return { x, y, px: x, py: y }; });
     const u = P[SEG]; C = { x: u.x + 30 * s, y: u.y - ch / 2, px: u.x + 30 * s, py: u.y - ch / 2 };
@@ -329,7 +344,9 @@ async function inicia() {
     if (Math.abs(lw - lw0) > 1 || Math.abs(lh - lh0) > 1) { alca.style.width = lw + "px"; alca.style.height = lh + "px"; lw0 = lw; lh0 = lh; }
   }
   requestAnimationFrame(quadro);
-  caixa.classList.add("pronto");
+  const jaCaiu = !!window.crachaSolto;
   await quandoCair();
-  solta();
+  solta(jaCaiu);
+  caixa.classList.add("pronto");
+  c2d.classList.add("some");                      // troca: o 2D esmaece enquanto o 3D aparece
 }

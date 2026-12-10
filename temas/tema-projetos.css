@@ -87,7 +87,7 @@ body::before {
 @keyframes surge { from { opacity: 0; transform: translateY(14px); } }
 .contexto { font: 600 13px var(--sans); color: var(--fraco); }
 .estado { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; color: var(--noite); background: var(--reiatsu); font-size: 12px; }
-.missao h3 { font: 800 20px/1.25 var(--sans); }
+.secao .missao h2 { display: block; margin: 0; font: 800 20px/1.25 var(--sans); color: inherit; -webkit-text-stroke: 0; text-shadow: none; }
 .missao > p:not(.contexto) { font-size: 15px; line-height: 1.6; color: #cfd6e6; }
 .reiatsu { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
 .reiatsu li { font: 600 12.5px var(--sans); padding: 3px 10px; border-radius: 99px; color: var(--reiatsu); border: 1px solid #9fe3ff55; background: #3aa0ff14; }

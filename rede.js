@@ -203,8 +203,10 @@
     pede();
   } else {
     (function anima() {
-      // 30 quadros por segundo bastam para o fundo; pausa com modal aberto
-      if (++quadro % 2 === 0 && !document.body.classList.contains("travado")) desenha();
+      // 30 quadros por segundo bastam para o fundo; pausa com modal aberto ou durante a abertura
+      // também fica parado enquanto a abertura cobre a tela (ninguém vê o fundo)
+      const cl = document.body.classList;
+      if (++quadro % 2 === 0 && !cl.contains("travado") && !cl.contains("carregando") && !document.hidden) desenha();
       requestAnimationFrame(anima);
     })();
   }
