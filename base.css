@@ -501,3 +501,17 @@ body.carregando .menu9 { opacity: 0; pointer-events: none; }
   .selo.carimba, .torii, .umbrella.abre .guarda, .umbrella p, .tag-mini { animation: none; }
   .gogogo { animation: none; bottom: 18vh; }
 }
+
+/* ------------------------------------------------ MÚSICA: toca-discos ao lado do menu */
+.disco {
+  position: fixed; z-index: 39; width: 46px; height: 46px; border-radius: 50%;
+  right: calc(max(14px, env(safe-area-inset-right)) + 76px); bottom: calc(23px + env(safe-area-inset-bottom));
+  border: 3px solid #000; box-shadow: 3px 3px 0 var(--acento);
+  background: radial-gradient(circle, var(--acento) 0 17%, #000 18% 23%, #1b1b1b 24% 40%, #262626 41% 43%, #1b1b1b 44% 62%, #262626 63% 65%, #1b1b1b 66%);
+  opacity: .8; transition: opacity .2s, transform .2s;
+}
+.disco i { position: absolute; top: 6px; left: 50%; width: 3px; height: 9px; background: #ffffff55; border-radius: 2px; }
+.disco:hover { opacity: 1; }
+.disco.girando { opacity: 1; animation: gira-disco 2.4s linear infinite; }
+@keyframes gira-disco { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .disco.girando { animation: none; box-shadow: 0 0 0 3px var(--acento); } }

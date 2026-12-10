@@ -104,5 +104,6 @@
     vazio.querySelector(".nome").textContent = "você me achou";
     vazio.setAttribute("aria-label", "Escudo secreto: rostinho rabiscado");
     P.achou("rabisco");
+    window.Musica?.jingle();                          // só soa se a música estiver ligada
   });
 })();

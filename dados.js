@@ -286,6 +286,10 @@ window.PORTFOLIO = {
     fotos: [],
   },
 
+  // trilha do botão toca-discos. Vazio = lo-fi gerado pelo próprio site (sem arquivo, sem direitos de terceiros).
+  // Para usar um beat seu: coloque o arquivo em arte/ (mp3/ogg/opus, de 1 a 2 MB) e escreva o caminho. Ex.: "arte/meu-beat.mp3"
+  musica: "",
+
   // segredo #3 (sol da página Sobre): citação mostrada com o crédito
   // PENDENTE: cole aqui a fala completa do Gin Ichimaru que você escolheu
   citacao: { texto: "Se você fosse uma cobra amanhã…", autor: "Gin Ichimaru, Bleach" },

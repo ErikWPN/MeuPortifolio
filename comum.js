@@ -86,6 +86,7 @@
       </form>
     </div>
   </div>
+  <button class="disco" id="disco" type="button" aria-pressed="false" aria-label="Tocar música" title="música"><i></i></button>
   <nav class="menu9" id="menu9" aria-label="Menu rápido"><div class="menu9-grade" id="menu9-grade"></div></nav>
   <canvas id="matrix" aria-hidden="true"></canvas>
   <div id="toast" role="status"></div>
@@ -282,6 +283,35 @@
   });
   document.addEventListener("click", (e) => { if (!menu9.contains(e.target)) menu9Abre(false); });
 
+  /* ===================================================== MÚSICA (musica.js só carrega quando precisa) */
+  const disco = $("#disco");
+  let musicaPromessa = null;
+  const carregaMusica = () => musicaPromessa || (musicaPromessa = new Promise((ok, erro) => {
+    const s = document.createElement("script");
+    s.src = "musica.js"; s.onload = ok; s.onerror = () => { musicaPromessa = null; erro(new Error("música indisponível")); };
+    document.head.appendChild(s);
+  }));
+  document.addEventListener("musica", (e) => {
+    disco.classList.toggle("girando", e.detail);
+    disco.setAttribute("aria-pressed", String(e.detail));
+    disco.setAttribute("aria-label", e.detail ? "Desligar música" : "Tocar música");
+  });
+  async function alternaMusica() {
+    try { await carregaMusica(); } catch { toast("não deu para carregar a música"); return; }
+    if (window.Musica.tocando) window.Musica.para();
+    else { const ok = await window.Musica.toca(); if (ok) conta("musica-ligada", "Música"); }
+  }
+  disco.addEventListener("click", alternaMusica);
+  // ligou numa página: continua na próxima (o navegador pode pedir um toque antes de soar)
+  if (sessionStorage.getItem("musica") === "on") carregaMusica().then(async () => {
+    if (await window.Musica.toca()) return;
+    const tenta = (e) => {
+      ["pointerdown", "keydown"].forEach((ev) => removeEventListener(ev, tenta, true));
+      if (!disco.contains(e.target) && sessionStorage.getItem("musica") === "on") window.Musica.toca();
+    };
+    ["pointerdown", "keydown"].forEach((ev) => addEventListener(ev, tenta, true));
+  }).catch(() => {});
+
   /* ===================================================== TERMINAL */
   const corpo = $("#term-corpo"), inp = $("#term-in");
   const prompt = `${D.usuario}@portfolio:~$`;
@@ -309,6 +339,7 @@
   <span class="ok">qr</span>           mostrar QR code
   <span class="ok">intro</span>        rever a introdução
   <span class="ok">segredos</span>     quantos easter eggs você achou
+  <span class="ok">musica</span>       liga ou desliga a trilha
   <span class="ok">matrix</span>       ...
   <span class="ok">clear</span>        limpar  ·  <span class="ok">exit</span> sair`),
     whoami: () => out(`${esc(D.nome)} — ${esc(D.cargo)}`, "info"),
@@ -340,6 +371,7 @@
       ? `  <span class="ok">✔</span> ${esc(e.nome)}`
       : `  <span class="fraco">?  ${esc(e.pista)}</span>`).join("\n")
       + (completo() ? '\n\no portal está aberto: <span class="ok">cd ura</span>' : "")),
+    musica: () => { out("alternando a trilha… 🎧", "ok"); alternaMusica(); },
     umbrella: () => { out("abrindo protocolo do laboratório…", "erro"); fecha($("#modal-term")); umbrella(); },
     ping: () => out("PING portfolio: 64 bytes, tempo=0.42ms — tô aqui 👋", "ok"),
   };
