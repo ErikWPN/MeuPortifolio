@@ -1,7 +1,8 @@
 /* Início 鬼: herói, crachá, frases digitadas, abertura (usa os ajudantes do comum.js) */
 (() => {
   "use strict";
-  const { D, $, esc, dorme, toast, vcard, abreQR, abreTerminal, vigia, ve, poucoMovimento, veioDoNFC } = window.P;
+  const P = window.P;
+  const { D, $, esc, dorme, toast, vcard, abreQR, abreTerminal, vigia, ve, poucoMovimento, veioDoNFC } = P;
 
   const curto = D.nomeCurto || D.nome;
   $("#nome").textContent = curto;
@@ -36,6 +37,41 @@
   window.deveAbrir = () => !poucoMovimento && (!sessionStorage.getItem("introVista") || veioDoNFC);
   if (!window.deveAbrir()) document.body.classList.remove("carregando");
   digitaFrases();
+
+  /* ----- segredo #1: ficar ~8 s sem mexer em nada faz subir o ゴゴゴ */
+  let parado = 0;
+  const mexeu = () => { parado = 0; };
+  ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"].forEach((ev) => addEventListener(ev, mexeu, { passive: true }));
+  const relogio = setInterval(() => {
+    const ocupado = document.hidden || document.body.classList.contains("carregando") || document.body.classList.contains("travado");
+    parado = ocupado ? 0 : parado + 1;
+    if (parado < 8) return;
+    clearInterval(relogio);
+    ["esq", "dir"].forEach((lado) => {
+      const g = new Image();
+      g.src = "arte/gogogo.webp"; g.alt = ""; g.className = `gogogo ${lado}`;
+      document.body.appendChild(g);
+      setTimeout(() => g.remove(), 4800);
+    });
+    setTimeout(() => P.achou("gogogo"), 1200);
+  }, 1000);
+
+  /* ----- segredo #2: virar o crachá 3 vezes seguidas (o 3D avisa; no 2D vale tocar 3×) */
+  let viradas = [];
+  const virou = () => {
+    const agora = Date.now();
+    viradas = [...viradas.filter((t) => agora - t < 2500), agora];
+    if (viradas.length >= 3) { viradas = []; document.dispatchEvent(new Event("cracha-mascara")); }
+  };
+  document.addEventListener("cracha-virou", virou);
+  $("#cracha2d")?.addEventListener("click", () => { if (!window.cracha3dVem) virou(); });
+  document.addEventListener("cracha-mascara", () => {
+    // só troca o cartão 2D se a imagem do Erik já estiver em arte/
+    const m = new Image();
+    m.onload = () => $("#cracha2d")?.classList.add("mascara");
+    m.src = "arte/mascara.webp";
+    P.achou("mascara");
+  });
 
   $("#btn-contato").addEventListener("click", vcard);
   $("#btn-qr").addEventListener("click", abreQR);

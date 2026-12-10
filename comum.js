@@ -27,6 +27,11 @@
     { arq: "skills.html", id: "skills", kanji: "技", nome: "skills", cor: "#7dff3a" },
     { arq: "certificados.html", id: "certificados", kanji: "証", nome: "certificados", cor: "#b3161b" },
   ];
+  // a secreta fica fora do menu, mas usa a mesma transição (vermelha e preta)
+  const URA = { arq: "ura.html", id: "ura", kanji: "裏", nome: "裏", cor: "#e8322b" };
+  const TODAS = [...PAGINAS, URA];
+  // portal torii (desenho nosso): aparece no rodapé quando acha os 8 segredos
+  const TORII = `<svg viewBox="0 0 64 56" aria-hidden="true"><g fill="#e8322b" stroke="#000" stroke-width="2.4" stroke-linejoin="round"><path d="M14 16h7v38h-7zM43 16h7v38h-7z"/><path d="M7 24h50v6H7z"/><path d="M2 7Q32 1 62 7l-2 7Q32 9 4 14z"/><path d="M9 14h46v5H9z"/><path d="M29 19h6v5h-6z"/></g></svg>`;
   const pagina = document.body.dataset.pagina || "inicio";
   const arqDe = (href) => { try { const u = new URL(href, location.href); return u.origin === location.origin ? (u.pathname.split("/").pop() || "index.html") : null; } catch { return null; } };
 
@@ -45,7 +50,7 @@
   }));
 
   /* ===================================================== PEÇAS COMUNS (injetadas) */
-  document.title = pagina === "inicio" ? `${D.nome} · portfólio` : `${PAGINAS.find((p) => p.id === pagina)?.nome || ""} · ${D.nomeCurto || D.nome}`;
+  document.title = pagina === "inicio" ? `${D.nome} · portfólio` : `${TODAS.find((p) => p.id === pagina)?.nome || ""} · ${D.nomeCurto || D.nome}`;
   document.body.insertAdjacentHTML("beforeend", `
   <footer class="rodape" id="contato">
     <p class="chamada">bora trocar ideia?</p>
@@ -53,9 +58,15 @@
       const u = urlSegura(r.url), mostra = u.replace(/^(https?:\/\/(www\.)?|mailto:|tel:)/, "").replace(/\/$/, "");
       return `<a class="rede" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic">${esc(r.icone)}</span><span>${esc(r.nome)}<small>${esc(mostra)}</small></span></a>`;
     }).join("")}</div>
+    ${document.getElementById("fundo") ? "" : `<div class="muro-mini" id="muro-mini" aria-hidden="true"><span>muro livre: toque para pixar</span></div>`}
     <p>psst… aperte <kbd>Ctrl</kbd>+<kbd>K</kbd> ou toque 5× no logo.</p>
+    <div class="segredo-linha">
+      <span class="selo" id="selo" title="segredos achados"><b>鬼</b><span id="selo-n">0/8</span></span>
+      <a class="torii" id="torii" href="ura.html" hidden aria-label="Entrar no lado B">${TORII}</a>
+    </div>
     <p class="mini">© ${new Date().getFullYear()} ${esc(D.nome)}</p>
   </footer>
+  <div class="umbrella" id="umbrella" hidden aria-live="assertive"></div>
   <div class="modal" id="modal-qr" hidden>
     <div class="modal-caixa">
       <button class="fechar" data-fecha type="button" aria-label="Fechar">×</button>
@@ -91,7 +102,7 @@
   const veio = sessionStorage.getItem("trans");
   if (veio) {
     sessionStorage.removeItem("trans");
-    const p = PAGINAS.find((x) => x.id === veio);
+    const p = TODAS.find((x) => x.id === veio);
     if (p && !poucoMovimento) {
       pintaTrans(p);
       trans.classList.add("cobre", "parado");
@@ -100,7 +111,7 @@
     }
   }
   function vaiPara(arq) {
-    const p = PAGINAS.find((x) => x.arq === arq);
+    const p = TODAS.find((x) => x.arq === arq);
     if (!p || poucoMovimento) { location.href = arq; return; }
     sessionStorage.setItem("trans", p.id);
     pintaTrans(p);
@@ -111,8 +122,8 @@
     const a = e.target.closest("a[href]");
     if (!a || a.target === "_blank" || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
     const arq = arqDe(a.href);
-    if (!arq || !PAGINAS.some((p) => p.arq === arq) || a.getAttribute("href").startsWith("#")) return;
-    if (arq === (PAGINAS.find((p) => p.id === pagina)?.arq)) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (!arq || !TODAS.some((p) => p.arq === arq) || a.getAttribute("href").startsWith("#")) return;
+    if (arq === (TODAS.find((p) => p.id === pagina)?.arq)) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); return; }
     e.preventDefault(); vaiPara(arq);
   });
   // voltar pelo navegador com a página guardada em cache: tira a cobertura
@@ -121,9 +132,76 @@
   /* ===================================================== TOAST / MODAIS */
   let tt;
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
+
+  /* ===================================================== SEGREDOS (8 easter eggs, guardados só neste navegador) */
+  const EGGS = [
+    { id: "gogogo",   nome: "ゴゴゴ",              pista: "início: às vezes o melhor é ficar parado" },
+    { id: "mascara",  nome: "máscara rachada",     pista: "início: o crachá não gosta de ficar virando" },
+    { id: "enso",     nome: "ensō",                pista: "sobre: o sol atrás do Fuji tem algo a dizer" },
+    { id: "chamas",   nome: "chamas azuis",        pista: "projetos: nem toda borboleta é só enfeite" },
+    { id: "rabisco",  nome: "rostinho rabiscado",  pista: "skills: o escudo vazio é tímido, insista" },
+    { id: "runas",    nome: "anel fechado",        pista: "certificados: as runas pedem uma ordem" },
+    { id: "metsu",    nome: "滅",                  pista: "qualquer página: pixe o muro até sair o kanji" },
+    { id: "umbrella", nome: "guarda-chuva",        pista: "terminal: um laboratório guarda um guarda-chuva" },
+  ];
+  const lerAchados = () => { try { return JSON.parse(localStorage.getItem("eggs") || "[]").filter((id) => EGGS.some((e) => e.id === id)); } catch { return []; } };
+  let achados = lerAchados();
+  const completo = () => achados.length >= EGGS.length;
+  function atualizaSelo(novo) {
+    const selo = $("#selo"); if (!selo) return;
+    $("#selo-n").textContent = `${achados.length}/${EGGS.length}`;
+    selo.classList.toggle("tem", achados.length > 0);
+    $("#torii").hidden = !completo();
+    if (novo) { selo.classList.remove("carimba"); void selo.offsetWidth; selo.classList.add("carimba"); }
+  }
+  function achou(id) {
+    const egg = EGGS.find((e) => e.id === id);
+    if (!egg || achados.includes(id)) return false;
+    achados = [...new Set([...lerAchados(), id])];
+    try { localStorage.setItem("eggs", JSON.stringify(achados)); } catch { /* modo privado: vale só nesta visita */ }
+    atualizaSelo(true);
+    toast(completo() ? "8/8! o portal 裏 abriu no rodapé" : `segredo ${achados.length}/${EGGS.length}: ${egg.nome}`);
+    conta(`egg-${id}`, "Easter egg");
+    return true;
+  }
+  // outra aba achou algo: acompanha
+  addEventListener("storage", (e) => { if (e.key === "eggs") { achados = lerAchados(); atualizaSelo(); } });
+
+  // #7 nas páginas sem muro de fundo: um muro pequeno no rodapé (1 em 6 sai 滅)
+  const TAGS = ["ERIK", "WPN", "鬼", "♛", "✦"];
+  function pixaMini(e) {
+    const muro = e.currentTarget, r = muro.getBoundingClientRect();
+    const metsu = Math.random() < 1 / 6;
+    const t = document.createElement("b");
+    t.className = "tag-mini" + (metsu ? " metsu" : "");
+    t.textContent = metsu ? "滅" : TAGS[(Math.random() * TAGS.length) | 0];
+    t.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;--g:${((Math.random() - .5) * 24).toFixed(0)}deg`;
+    muro.appendChild(t);
+    const tags = muro.querySelectorAll(".tag-mini");
+    if (tags.length > 9) tags[0].remove();
+    if (metsu) achou("metsu");
+  }
+
+  // #8 comando umbrella: guarda-chuva (imagem do Erik em arte/umbrella.webp; sem ela, um ☂ comum) + alerta de mentira
+  function umbrella() {
+    const u = $("#umbrella");
+    u.innerHTML = `<span class="guarda" aria-hidden="true">☂</span>
+      <p><b>ALERTA</b> vazamento no laboratório do subsolo. Mantenha a calma e não morda ninguém.</p>`;
+    const img = new Image();
+    img.onload = () => { img.className = "guarda"; img.alt = ""; u.querySelector(".guarda")?.replaceWith(img); };
+    img.src = "arte/umbrella.webp";
+    u.hidden = false;
+    u.classList.remove("abre"); void u.offsetWidth; u.classList.add("abre");
+    clearTimeout(umbrella.t);
+    umbrella.t = setTimeout(() => { u.hidden = true; }, 4200);
+    achou("umbrella");
+  }
   function abre(sel) { $(sel).hidden = false; document.body.classList.add("travado"); }
   function fecha(m) { m.hidden = true; if (!document.querySelector(".modal:not([hidden])")) document.body.classList.remove("travado"); }
   document.querySelectorAll(".modal").forEach((m) => m.addEventListener("click", (e) => { if (e.target === m || e.target.hasAttribute("data-fecha")) fecha(m); }));
+  atualizaSelo();
+  $("#muro-mini")?.addEventListener("click", pixaMini);
+  $("#umbrella").addEventListener("click", () => { $("#umbrella").hidden = true; });
 
   /* ===================================================== vCARD */
   function vcard() {
@@ -213,7 +291,7 @@
   const out = (html, cls = "") => { const d = document.createElement("div"); if (cls) d.className = cls; d.innerHTML = html; corpo.appendChild(d); corpo.scrollTop = corpo.scrollHeight; };
   const lista = (arr) => arr.map((p) => `  <span class="ok">▸</span> ${esc(p.titulo)} <span class="fraco">[${esc((p.tags || []).join(", "))}]</span>${urlSegura(p.repo || p.link) ? ` <a href="${esc(p.repo || p.link)}" target="_blank" rel="noopener">↗</a>` : ""}`).join("\n");
   const cd = (alvo) => {
-    const p = PAGINAS.find((x) => x.id === alvo || x.nome === alvo || (alvo === "~" && x.id === "inicio"));
+    const p = (completo() ? TODAS : PAGINAS).find((x) => x.id === alvo || x.nome === alvo || (alvo === "~" && x.id === "inicio"));
     if (!p) { out(`cd: página não encontrada: ${esc(alvo)} — tente <span class="ok">ls</span>`, "erro"); return; }
     fecha($("#modal-term")); ir(p.arq)();
   };
@@ -230,6 +308,7 @@
   <span class="ok">contato</span>      salvar meu contato (vCard)
   <span class="ok">qr</span>           mostrar QR code
   <span class="ok">intro</span>        rever a introdução
+  <span class="ok">segredos</span>     quantos easter eggs você achou
   <span class="ok">matrix</span>       ...
   <span class="ok">clear</span>        limpar  ·  <span class="ok">exit</span> sair`),
     whoami: () => out(`${esc(D.nome)} — ${esc(D.cargo)}`, "info"),
@@ -253,10 +332,15 @@
     clear: () => { corpo.innerHTML = ""; },
     exit: () => fecha($("#modal-term")),
     sudo: () => out("permissão negada: este incidente será reportado 🚨", "erro"),
-    ls: () => out(PAGINAS.map((p) => `  <span class="ok">${p.kanji}</span> ${p.id}${p.id === pagina ? ' <span class="fraco">← você está aqui</span>' : ""}`).join("\n"), "info"),
+    ls: () => out((completo() ? TODAS : PAGINAS).map((p) => `  <span class="ok">${p.kanji}</span> ${p.id}${p.id === pagina ? ' <span class="fraco">← você está aqui</span>' : ""}`).join("\n"), "info"),
     cd: (arg) => cd(arg || "~"),
     pwd: () => out(`~/${pagina === "inicio" ? "" : pagina}`),
     date: () => out(new Date().toLocaleString("pt-BR")),
+    segredos: () => out(`<span class="info">鬼 ${achados.length}/${EGGS.length} segredos</span>\n` + EGGS.map((e) => achados.includes(e.id)
+      ? `  <span class="ok">✔</span> ${esc(e.nome)}`
+      : `  <span class="fraco">?  ${esc(e.pista)}</span>`).join("\n")
+      + (completo() ? '\n\no portal está aberto: <span class="ok">cd ura</span>' : "")),
+    umbrella: () => { out("abrindo protocolo do laboratório…", "erro"); fecha($("#modal-term")); umbrella(); },
     ping: () => out("PING portfolio: 64 bytes, tempo=0.42ms — tô aqui 👋", "ok"),
   };
   const apelidos = { ajuda: "help", "?": "help", cls: "clear", sair: "exit", quit: "exit", about: "sobre", exp: "experiencia", "experiência": "experiencia", certs: "certificados", social: "redes", vcard: "contato" };
@@ -341,6 +425,6 @@
   // usado pelos scripts de cada página (paginas/*.js) e pelo crachá 3D
   window.urlSite = urlSite;
   window.carregaQR = carregaQR;
-  window.P = { D, $, esc, urlSegura, dorme, toast, abre, fecha, conta, vcard, abreQR, abreTerminal, vigia, ve, poucoMovimento, veioDoNFC, urlSite, trabalho, formacao, PAGINAS, pagina, observaRevela };
+  window.P = { achou, achados: () => [...achados], completo, D, $, esc, urlSegura, dorme, toast, abre, fecha, conta, vcard, abreQR, abreTerminal, vigia, ve, poucoMovimento, veioDoNFC, urlSite, trabalho, formacao, PAGINAS, pagina, observaRevela };
   addEventListener("DOMContentLoaded", observaRevela);
 })();

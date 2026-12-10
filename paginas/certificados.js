@@ -2,7 +2,8 @@
    (anel de runas desenhado por nós, nada do símbolo oficial de jogo nenhum) */
 (() => {
   "use strict";
-  const { D, $, esc, urlSegura } = window.P;
+  const P = window.P;
+  const { D, $, esc, urlSegura } = P;
 
   /* ===================================================== ANEL DE RUNAS QUEBRADO */
   // runas do futhark antigo em traços retos, numa caixa de 10 x 16
@@ -26,11 +27,31 @@
   for (let k = 0; k < passos; k++) {
     const g = GAP1 + 8 + (k * (abertura - 16)) / (passos - 1);
     const [x, y] = pt(82, g);
-    runas += `<path class="runa" d="${RUNAS[k % RUNAS.length]}" transform="translate(${x} ${y}) rotate(${(g + 90).toFixed(1)}) translate(-5 -8)"/>`;
+    // cada runa tem um alvo redondo (maior que o traço) para dar para tocar no celular
+    runas += `<g class="runa-g" data-r="${k % RUNAS.length}" transform="translate(${x} ${y}) rotate(${(g + 90).toFixed(1)})"><circle class="alvo" r="10"/><path class="runa" d="${RUNAS[k % RUNAS.length]}" transform="translate(-5 -8)"/></g>`;
   }
   // as duas pontas da rachadura
   const racha = (g, s) => { const [a, b] = pt(94, g), [c, d] = pt(86, g + s * 4), [e, f] = pt(78, g - s * 2), [h, i] = pt(70, g + s * 3); return `<path class="racha" d="M${a} ${b}L${c} ${d}L${e} ${f}L${h} ${i}"/>`; };
-  $("#anel-runas").innerHTML = `<g>${arco(94)}${arco(70)}${runas}${racha(GAP1, -1)}${racha(GAP0, 1)}</g>`;
+  $("#anel-runas").innerHTML = `<g>${arco(94)}${arco(70)}<circle class="inteiro" cx="100" cy="100" r="94"/><circle class="inteiro" cx="100" cy="100" r="70"/>${runas}${racha(GAP1, -1)}${racha(GAP0, 1)}</g>`;
+
+  /* ----- segredo #6: tocar no anel as runas da pedra-guia, na ordem, fecha a rachadura */
+  const ORDEM = [6, 7, 8];                           // gebo, algiz, tiwaz
+  const anel = $("#anel-runas");
+  let passo = 0;
+  anel.addEventListener("click", (e) => {
+    const g = e.target.closest(".runa-g"); if (!g || anel.classList.contains("fechado")) return;
+    const r = +g.dataset.r;
+    if (r === ORDEM[passo]) {
+      passo++;
+      anel.querySelectorAll(`.runa-g[data-r="${r}"]`).forEach((x) => x.classList.add("acesa"));
+      if (passo === ORDEM.length) { anel.classList.add("fechado"); P.achou("runas"); }
+    } else {
+      passo = r === ORDEM[0] ? 1 : 0;
+      anel.querySelectorAll(".acesa").forEach((x) => x.classList.remove("acesa"));
+      if (passo) anel.querySelectorAll(`.runa-g[data-r="${r}"]`).forEach((x) => x.classList.add("acesa"));
+      anel.classList.remove("errou"); void anel.getBBox(); anel.classList.add("errou");
+    }
+  });
 
   /* ===================================================== PEDRAS */
   const DEV = "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/";
@@ -75,5 +96,8 @@
 
   const escolas = new Set(certs.map((c) => c.emissor)).size;
   const desde = anos.filter(Boolean).at(-1);
+  // a pista: a pedra-guia no fim do salão
+  const runaSvg = (i) => `<svg viewBox="-1 -1 12 18" aria-hidden="true"><path d="${RUNAS[i]}"/></svg>`;
+  $("#saloes").insertAdjacentHTML("beforeend", `<p class="pedra-guia">${ORDEM.map(runaSvg).join("")}<span>a ordem certa fecha o anel</span></p>`);
   $("#cert-resumo").textContent = `${certs.length} certificados de ${escolas} instituições${desde ? `, de ${desde} até hoje` : ""}. Cada pedra leva à credencial.`;
 })();

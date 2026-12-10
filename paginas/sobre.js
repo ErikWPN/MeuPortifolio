@@ -1,7 +1,8 @@
 /* Sobre 道: bio, números em carimbos e o caminho (linha do tempo) — usa os ajudantes do comum.js */
 (() => {
   "use strict";
-  const { D, $, esc, trabalho } = window.P;
+  const P = window.P;
+  const { D, $, esc, trabalho } = P;
 
   $("#bio").textContent = D.bio;
   const totalProj = D.projetosFaculdade.length + D.projetosPessoais.length + trabalho.length;
@@ -25,4 +26,20 @@
       ${e.itens.length ? `<ul>${e.itens.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     </li>`
   ).join("");
+
+  /* ----- segredo #3: o sol derrete e vira ensō + a citação escolhida */
+  const sol = $("#sol-sobre");
+  sol.addEventListener("click", () => {
+    if (sol.classList.contains("derrete")) return;
+    sol.classList.add("derrete");
+    const c = D.citacao || {};
+    const caixa = document.createElement("figure");
+    caixa.className = "citacao-enso";
+    caixa.innerHTML = `<blockquote>${esc(c.texto || "")}</blockquote><figcaption>${esc(c.autor || "")}</figcaption>`;
+    setTimeout(() => {
+      sol.classList.add("enso");
+      sol.closest(".cabeca").after(caixa);
+      P.achou("enso");
+    }, 1100);
+  });
 })();

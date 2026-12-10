@@ -103,3 +103,25 @@ body::before {
   .passo::before { left: -36px; }
 }
 @media (prefers-reduced-motion: reduce) { .passo::before, .carimbo { transition: none; } }
+
+/* ---------- segredo #3: o sol derrete e vira ensō (anel de tinta aberto) */
+.sol-sobre { cursor: pointer; transition: transform .2s; }
+.sol-sobre.derrete { animation: derrete 1.1s ease-in forwards; }
+@keyframes derrete {
+  60% { transform: scaleY(1.5) translateY(14%); border-radius: 40% 40% 50% 50% / 30% 30% 70% 70%; filter: blur(1px); }
+  100% { transform: scaleY(.2) translateY(60%); opacity: 0; }
+}
+.sol-sobre.enso {
+  animation: aparece-enso 1.2s ease-out forwards; background: none; cursor: default;
+  border: clamp(10px, 2vw, 18px) solid var(--sumi); border-radius: 50% 48% 52% 47%;
+  -webkit-mask: conic-gradient(from 20deg, #000 0 318deg, transparent 0); mask: conic-gradient(from 20deg, #000 0 318deg, transparent 0);
+}
+@keyframes aparece-enso { from { opacity: 0; transform: rotate(-60deg) scale(.8); } }
+.citacao-enso {
+  width: min(640px, calc(100% - 36px)); margin: 0 auto 10px; padding: 16px 20px;
+  border-left: 5px solid var(--hanko); background: #fffaf0; box-shadow: 4px 4px 0 var(--sumi);
+  animation: aparece-enso .8s ease-out;
+}
+.citacao-enso blockquote { font: 600 18px/1.5 var(--sans); color: var(--sumi); }
+.citacao-enso figcaption { margin-top: 6px; font-size: 13px; color: var(--fraco); }
+@media (prefers-reduced-motion: reduce) { .sol-sobre.derrete, .sol-sobre.enso, .citacao-enso { animation: none; } .sol-sobre.derrete:not(.enso) { opacity: 0; } }

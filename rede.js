@@ -67,12 +67,16 @@
   }
 
   function tag(cx, cy) {
-    const opc = ["ERIK", "WPN", "♛", "✦"], txt = opc[(Math.random() * opc.length) | 0];
-    const cor = [VIO, CIA, LIL, MAG][(Math.random() * 4) | 0];
-    const tam = txt.length < 3 ? 58 : 44, lado = 260;
+    // segredo #7: 1 em 6 sai o kanji 滅, vermelho e brilhando
+    const metsu = Math.random() < 1 / 6;
+    const opc = ["ERIK", "WPN", "♛", "✦"], txt = metsu ? "滅" : opc[(Math.random() * opc.length) | 0];
+    const cor = metsu ? "#ff3b2f" : [VIO, CIA, LIL, MAG][(Math.random() * 4) | 0];
+    const tam = metsu ? 92 : txt.length < 3 ? 58 : 44, lado = 260;
     const m = novaMarca(lado), g = m.g;
     g.translate(lado / 2, lado / 2); g.rotate((Math.random() - .5) * .5);
-    g.font = `${tam}px 'Sedgwick Ave Display', cursive`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = metsu ? `${tam}px 'Yuji Syuku', serif` : `${tam}px 'Sedgwick Ave Display', cursive`;
+    if (metsu) window.P?.achou("metsu");
+    g.textAlign = "center"; g.textBaseline = "middle";
     // névoa do spray em volta
     g.shadowColor = cor; g.shadowBlur = 16; g.fillStyle = cor; g.globalAlpha = .55; g.fillText(txt, 0, 0);
     g.shadowBlur = 0; g.globalAlpha = 1;

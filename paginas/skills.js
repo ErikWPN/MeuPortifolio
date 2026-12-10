@@ -1,7 +1,8 @@
 /* Skills 技: escudos de perk (homenagem aos jogos de zumbi, desenho nosso), painel e "e também" */
 (() => {
   "use strict";
-  const { D, $, esc, urlSegura, conta, trabalho } = window.P;
+  const P = window.P;
+  const { D, $, esc, urlSegura, conta, trabalho } = P;
 
   const DEV = "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/";
   // o que não virou escudo aparece como "e também" embaixo
@@ -88,4 +89,20 @@
     abre(+b.dataset.i);
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && aberto >= 0) fecha(); });
+
+  /* ----- segredo #5: 3 toques seguidos no escudo vazio acordam o rostinho rabiscado */
+  const vazio = $("#escudo-vazio");
+  let toquesVazio = [];
+  vazio.addEventListener("click", () => {
+    if (vazio.classList.contains("acordou")) return;
+    const agora = Date.now();
+    toquesVazio = [...toquesVazio.filter((t) => agora - t < 1500), agora];
+    vazio.classList.remove("treme"); void vazio.offsetWidth; vazio.classList.add("treme");
+    if (toquesVazio.length < 3) return;
+    vazio.classList.add("acordou");
+    vazio.querySelector(".brasao").innerHTML = '<img src="arte/rabisco.webp" alt="">';
+    vazio.querySelector(".nome").textContent = "você me achou";
+    vazio.setAttribute("aria-label", "Escudo secreto: rostinho rabiscado");
+    P.achou("rabisco");
+  });
 })();

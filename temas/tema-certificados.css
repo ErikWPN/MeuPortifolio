@@ -30,7 +30,7 @@ body::before {
   width: clamp(300px, 80vw, 680px); right: calc(clamp(220px, 62vw, 560px) * .42 - clamp(300px, 80vw, 680px) / 2);
   top: 50%; translate: 0 -50%;
 }
-.anel g { transform-origin: 100px 100px; animation: gira 90s linear infinite; }
+.anel > g { transform-origin: 100px 100px; animation: gira 90s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
 .anel .aro { fill: none; stroke: #6d6a66; stroke-width: 2.4; }
 .anel .runa { fill: none; stroke: #8f8a83; stroke-width: 1.6; stroke-linecap: square; stroke-linejoin: miter; }
@@ -88,6 +88,26 @@ body::before {
   .entalhe img, .entalhe svg { width: 36px; height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .anel g { animation: none; }
+  .anel > g { animation: none; }
   .pedra { transition: none; }
 }
+
+/* ---------- segredo #6: runas tocáveis, anel que fecha */
+.anel { z-index: 0; }
+.cabeca .kanji { z-index: 1; }
+.cabeca h1, .cabeca p { position: relative; z-index: 2; }
+.anel .alvo { fill: transparent; pointer-events: all; cursor: pointer; }
+.anel .runa-g:hover .runa { stroke: var(--osso); }
+.anel .runa-g.acesa .runa { stroke: #ff4b3f; filter: drop-shadow(0 0 3px #ff4b3f); }
+.anel .inteiro { fill: none; stroke: var(--sangue); stroke-width: 2.4; opacity: 0; transition: opacity .8s; }
+.anel.fechado .aro, .anel.fechado .racha { opacity: 0; transition: opacity .6s; }
+.anel.fechado .inteiro { opacity: 1; filter: drop-shadow(0 0 4px #ff4b3f); }
+.anel.fechado .runa { stroke: #ff4b3f; filter: drop-shadow(0 0 3px #ff4b3f); }
+.anel.fechado > g { animation-duration: 18s; }
+.anel.fechado .alvo { cursor: default; }
+.anel.errou { animation: errou .35s; }
+@keyframes errou { 25% { translate: -6px -50%; } 75% { translate: 6px -50%; } }
+.pedra-guia { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 70px; color: var(--fraco); font-size: 13px; }
+.pedra-guia svg { width: 14px; height: 22px; fill: none; stroke: var(--sangue); stroke-width: 1.8; }
+.pedra-guia span { margin-left: 6px; font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .anel.errou { animation: none; } }

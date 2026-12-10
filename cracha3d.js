@@ -123,6 +123,19 @@ async function inicia() {
   const face = (map) => new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: .5 });
   const cartao = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), [preto, preto, preto, preto, face(tex(desenhaFrente(380, 540, foto))), face(tex(desenhaVerso(380, 540)))]);
   cartao.rotation.order = "ZYX";
+  // segredo #2: o verso vira a máscara rachada (arte/mascara.webp, arte do Erik)
+  document.addEventListener("cracha-mascara", () => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = 380; c.height = 540; const g = c.getContext("2d");
+      cantos(g, 3, 3, 374, 534, 28); g.fillStyle = "#14090f"; g.fill(); g.lineWidth = 6; g.strokeStyle = "#000"; g.stroke();
+      g.drawImage(img, 50, 90, 280, 364);
+      cartao.material[5].map.dispose();
+      cartao.material[5].map = tex(c); cartao.material[5].needsUpdate = true;
+      acorda();
+    };
+    img.src = "arte/mascara.webp";          // imagem do Erik (recortada); se não existir, o verso fica como está
+  }, { once: true });
   // presilha de metal: argola + garra
   const metal = new THREE.MeshBasicMaterial({ color: 0xc9c3d6 });
   const garra = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), [preto, preto, metal, preto, metal, metal]);
@@ -200,12 +213,12 @@ async function inicia() {
   });
   const larga = () => {
     if (!pega) return;
-    if (!pega.mexeu && performance.now() - pega.t0 < 350) alvoGiro += Math.PI;
+    if (!pega.mexeu && performance.now() - pega.t0 < 350) { alvoGiro += Math.PI; document.dispatchEvent(new Event("cracha-virou")); }
     pega = null;
   };
   alca.addEventListener("pointerup", larga);
   alca.addEventListener("pointercancel", larga);
-  alca.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alvoGiro += Math.PI; acorda(); } });
+  alca.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alvoGiro += Math.PI; acorda(); document.dispatchEvent(new Event("cracha-virou")); } });
 
   function liga(a, b, len, pesoA, frouxa) {
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .001;

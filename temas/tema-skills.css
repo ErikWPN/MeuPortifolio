@@ -138,3 +138,13 @@ body::before {
   .cabeca .kanji { animation: none; }
   .escudo, .perk-painel.abrindo { transition: none; animation: none; }
 }
+
+/* ---------- segredo #5: o escudo vazio treme a cada toque e acorda no terceiro */
+.escudo.vazio.treme { animation: treme .3s; }
+@keyframes treme { 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
+.escudo.vazio.acordou { opacity: 1; cursor: default; }
+.escudo.vazio.acordou .brasao::before { background: linear-gradient(160deg, #fff6c8, #ffd23a); }
+.escudo.vazio.acordou .brasao::after { background: radial-gradient(circle at 50% 40%, #fffbe8, #e9ecdf); }
+.escudo.vazio.acordou .brasao img { width: 54px; height: 54px; filter: none; animation: pixa .4s ease-out; }
+.escudo.vazio.acordou .nome { color: var(--alerta); }
+@media (prefers-reduced-motion: reduce) { .escudo.vazio.treme, .escudo.vazio.acordou .brasao img { animation: none; } }

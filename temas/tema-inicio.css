@@ -36,3 +36,8 @@ body.carregando .sol-oni { opacity: 0; transform: scale(.7) rotate(-10deg); }
   .sol-oni { width: 190px; right: -34px; top: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .sol-oni { transition: none; } }
+
+/* segredo #2 no crachá 2D (sem WebGL): o cartão vira a máscara rachada */
+.cracha2d { cursor: pointer; }
+.cracha2d.mascara .c2-cartao > * { visibility: hidden; }
+.cracha2d.mascara .c2-cartao { background: #14090f url(../arte/mascara.webp) center / 74% no-repeat; animation: pixa .3s ease-out; }

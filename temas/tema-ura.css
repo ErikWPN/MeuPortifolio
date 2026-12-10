@@ -1,0 +1,77 @@
+/* ==========================================================
+   裏 lado B · colagem: cada peça vem de um dos mundos do site
+   preto e vermelho, papéis colados tortos
+   ========================================================== */
+:root {
+  --breu: #0a0708; --osso: #f1e9dc; --sangue: #e8322b;
+  --acento: var(--sangue); --texto: var(--osso); --fraco: #a89c92;
+}
+body { background: var(--breu); color: var(--osso); }
+body::before {
+  background:
+    radial-gradient(ellipse at 80% 0%, #e8322b2e 0, transparent 55%),
+    radial-gradient(ellipse at 0% 100%, #9b5cff1c 0, transparent 50%),
+    radial-gradient(circle at 30% 40%, #ffffff07 0 1px, transparent 2px) 0 0 / 10px 10px,
+    #0a0708;
+}
+::selection { background: var(--sangue); color: #000; }
+.topo { background: linear-gradient(180deg, #0a0708f2, #0a0708b0); }
+.topo nav a { color: var(--osso); }
+
+.cabeca .kanji { color: var(--sangue); text-shadow: 10px 10px 0 #000, -4px 0 0 #34e1ff66, 4px 0 0 #7dff3a44; }
+.cabeca h1 { color: var(--osso); }
+.cabeca p { color: var(--osso); text-shadow: 0 0 8px #000, 2px 2px 0 #000; }
+body.trancado .cabeca .kanji { color: #3a2a2c; text-shadow: 10px 10px 0 #000; }
+
+/* ---------- portal fechado */
+.fechado { text-align: center; }
+.trava { font-size: 18px; max-width: 40ch; margin: 0 auto; }
+.trava b { display: block; font: 400 64px/1 var(--grafite); color: var(--sangue); -webkit-text-stroke: 1.5px #000; paint-order: stroke; margin-bottom: 10px; }
+.dica { margin-top: 18px; color: var(--fraco); font-size: 14px; }
+
+/* ---------- colagem */
+.colagem { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 34px 26px; align-items: start; }
+.peca { position: relative; padding: 22px 22px 20px; border: 3px solid #000; box-shadow: 7px 7px 0 #000; }
+.peca h2 { font: 400 34px/1 var(--grafite); margin-bottom: 14px; }
+.peca:nth-child(odd) { transform: rotate(-1.2deg); } .peca:nth-child(even) { transform: rotate(1deg); }
+/* fita adesiva */
+.peca::before { content: ""; position: absolute; top: -12px; left: calc(50% - 34px); width: 68px; height: 20px; background: #ffffffb8; transform: rotate(-4deg); }
+
+/* recado: papel de arroz e tinta (Sobre) */
+.recado { grid-column: 1 / -1; background: #f3ead8; color: #1a1714; max-width: 720px; justify-self: center; }
+.recado h2 { color: #c8281e; }
+.recado p { font-size: 17px; line-height: 1.6; }
+.assinatura { display: block; margin-top: 14px; text-align: right; font: 400 26px var(--grafite); color: #c8281e; }
+
+/* animes: lambe-lambe da rua (Início) */
+.animes { background: #f4e6ff; color: #000; }
+.animes h2 { color: #6b3fd1; }
+.animes ul { list-style: none; display: grid; gap: 8px; }
+.animes li { font: 700 17px var(--sans); padding-left: 22px; position: relative; }
+.animes li::before { content: "鬼"; position: absolute; left: 0; top: 1px; font: 400 15px var(--kanji); color: #e8322b; }
+
+/* discos: bunker verde (Skills) */
+.discos { background: #11140d; color: var(--osso); box-shadow: 7px 7px 0 #7dff3a; }
+.discos h2 { color: #7dff3a; }
+.discos ul { list-style: none; display: grid; gap: 14px; }
+.discos li { display: grid; grid-template-columns: 54px 1fr; column-gap: 12px; align-items: center; }
+.discos b { font: 700 17px var(--sans); } .discos small { grid-column: 2; color: var(--fraco); font-size: 13px; }
+.vinil { grid-row: span 2; width: 54px; aspect-ratio: 1; border-radius: 50%; border: 2px solid #000;
+  background: radial-gradient(circle, #7dff3a 0 15%, #000 16% 20%, #1b1b1b 21% 100%); }
+
+/* playlist: mundo espiritual (Projetos) */
+.playlist { background: #0b1020; color: var(--osso); box-shadow: 7px 7px 0 #3aa0ff; }
+.playlist h2 { color: #9fe3ff; }
+.playlist p { color: #93a3c4; font-size: 14px; margin-bottom: 14px; }
+.playlist #spotify { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.playlist #spotify a { color: #9fe3ff; font-size: 14px; }
+.playlist iframe { border: 0; border-radius: 12px; }
+
+/* fotos: pedra (Certificados) */
+.fotos { grid-column: 1 / -1; background: #2a2a2e; box-shadow: 7px 7px 0 #b3161b; }
+.grade-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.grade-fotos figure { background: #fff; padding: 6px 6px 8px; border: 2px solid #000; }
+.grade-fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.grade-fotos figcaption { color: #000; font-size: 12px; margin-top: 4px; }
+
+@media (max-width: 480px) { .peca:nth-child(n) { transform: none; } }

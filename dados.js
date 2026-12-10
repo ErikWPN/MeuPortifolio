@@ -271,4 +271,22 @@ window.PORTFOLIO = {
   // e coloque aqui só o código escolhido. Ex.: "seunome" (de seunome.goatcounter.com).
   // Vazio = contador desligado.
   goatcounter: "",
+
+  // ===== 裏 lado B: a página secreta (ura.html), aberta depois dos 8 easter eggs
+  ura: {
+    // recado seu para quem achou tudo (PENDENTE: escreva o seu)
+    recado: "Se você chegou até aqui, achou os 8 segredos. Esse é o meu lado B: o que eu assisto, ouço e o que me inspira a criar.",
+    animes: ["Bleach", "Naruto", "Attack on Titan", "JoJo's Bizarre Adventure", "Dr. Stone", "Hunter x Hunter"],
+    discos: [
+      { titulo: "Utopia", artista: "Travis Scott" },
+      { titulo: "Astroworld", artista: "Travis Scott" },
+    ],
+    playlist: "https://open.spotify.com/playlist/5GhL974VXznEXoIGTvA09V",
+    // fotos: até 6, em WebP de até 120 KB, dentro de arte/ura/. Ex.: { src: "arte/ura/show.webp", legenda: "show" }
+    fotos: [],
+  },
+
+  // segredo #3 (sol da página Sobre): citação mostrada com o crédito
+  // PENDENTE: cole aqui a fala completa do Gin Ichimaru que você escolheu
+  citacao: { texto: "Se você fosse uma cobra amanhã…", autor: "Gin Ichimaru, Bleach" },
 };
