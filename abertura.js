@@ -27,6 +27,9 @@
   const NS = "http://www.w3.org/2000/svg";
 
   let tl = null, rodando = false, gsapPronto = null, camadas = null;
+  // peças da cena do início que entram uma de cada vez depois do clarão (na ordem)
+  const PECAS = [".topo", "#superficie .muro-oni", "#hero-lambe", "#hero-acoes > *", "#sol-oni", "#lateral", "#superficie .desce", ".prof", ".menu9", "#disco"];
+  const pecas = () => PECAS.flatMap((s) => [...document.querySelectorAll(s)]);
   const soltaCracha = () => { if (window.crachaSolto) return; window.crachaSolto = true; document.dispatchEvent(new Event("cracha-cai")); };
 
   function mostraSite() {
@@ -42,7 +45,10 @@
     ov.removeEventListener("pointerdown", pula);
     ov.classList.add("fora");
     mostraSite();
-    if (window.gsap) gsap.set([nome, clarao, "#cracha2d"], { clearProps: "all" });
+    if (window.gsap) {
+      gsap.set([nome, clarao, "#cracha2d"], { clearProps: "all" });
+      const p = pecas(); gsap.killTweensOf(p); gsap.set(p, { clearProps: "transform,opacity,visibility" });
+    }
     window.aoFimDaAbertura && window.aoFimDaAbertura();
     soltaCracha();
   }
@@ -130,10 +136,25 @@
     tl.to(nome, { opacity: 0, duration: .12, ease: "none" }, volta + .3);   // some no clarão, junto com a lua
     // clarão: no pico a cena do início já está montada embaixo dele
     tl.to(clarao, { opacity: 1, duration: .07, ease: "none" }, volta + .28);
-    tl.add(() => { mostraSite(); window.scrollTo(0, 0); }, volta + .35);
+    // a cena aparece vazia (só o cenário) e as peças entram uma de cada vez
+    const monta = volta + .35;
+    tl.add(() => { mostraSite(); window.scrollTo(0, 0); gsap.set(pecas(), { autoAlpha: 0 }); }, monta);
     tl.to(clarao, { opacity: 0, duration: .55, ease: "power2.out" }, volta + .38);
+    const $$ = (s) => [...document.querySelectorAll(s)];
+    let m = monta + .25;
+    const entra = (alvos, de, dur = .5, passo = .22, stagger = 0) => {
+      tl.fromTo(alvos, { autoAlpha: 0, ...de }, { autoAlpha: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: dur, ease: de.ease || "power3.out", stagger, immediateRender: false }, m);
+      m += passo;
+    };
+    entra($$(".topo"), { y: -40 });
+    entra($$("#superficie .muro-oni"), { scale: .7 }, .7, .15);
+    entra($$("#hero-lambe"), { scale: .6, rotation: -8, ease: "back.out(2.2)" }, .55, .35);
+    entra($$("#hero-acoes > *"), { y: 26 }, .4, .45, .09);
+    entra($$("#sol-oni"), { y: 30, scale: .8, ease: "back.out(1.8)" }, .55, .25);
+    entra($$("#lateral"), { y: -30 }, .5, .2);
+    entra([...$$("#superficie .desce"), ...$$(".prof"), ...$$(".menu9"), ...$$("#disco")], { y: 20 }, .4, .3, .07);
     // 4) por fim o crachá cai
-    const cai = volta + .6;
+    const cai = m + .1;
     if (window.cracha3dVem) { tl.add(soltaCracha, cai); tl.add(termina, cai + .5); }
     else {
       const cracha = $("#cracha2d");
