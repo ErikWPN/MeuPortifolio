@@ -8,7 +8,7 @@
   /* ----- elenco: as referências espalhadas, cada uma com profundidade (v) e lugar na página (y em % da altura).
      Com o portal fechado elas aparecem só como silhueta. */
   const ELENCO = [
-    { id: "ichigo-mascara", lado: "d", x: 20, y: 4, w: 13, v: .35, giro: 8 },
+    { id: "ichigo-mascara", lado: "d", x: 4, y: 47, w: 13, v: .35, giro: 8 },
     { id: "ichigo-dangai", lado: "e", x: -4, y: 14, w: 34, v: .55 },
     { id: "star-platinum", lado: "d", x: 2, y: 30, w: 30, v: .75, espirito: true },
     { id: "jotaro", lado: "d", x: 12, y: 33, w: 17, v: .5 },
