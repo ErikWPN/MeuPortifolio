@@ -102,10 +102,13 @@ body.trancado .cabeca .kanji { color: #3a2a2c; text-shadow: 10px 10px 0 #000; }
   transition: filter .3s, transform .4s cubic-bezier(.3,1.6,.5,1);
 }
 .ref img:hover { filter: drop-shadow(5px 5px 0 #000) drop-shadow(0 0 30px #e8322bcc); transform: scale(1.04) rotate(-1deg); }
-.ref.tranco img { animation: ref-tranco .55s cubic-bezier(.3,1.6,.5,1); }
 @keyframes ref-tranco { 0% { transform: none; } 30% { transform: scale(1.1) rotate(-4deg); filter: drop-shadow(5px 5px 0 #000) drop-shadow(0 0 40px #fff); } 100% { transform: none; } }
-/* stand: espírito atrás do dono, translúcido e flutuando */
-.ref.espirito img { opacity: .7; mix-blend-mode: screen; filter: drop-shadow(0 0 26px #8a5cff) drop-shadow(0 0 60px #34e1ff55); animation: ura-flutua 4.5s ease-in-out infinite; }
+/* stand: espírito atrás do dono, translúcido e flutuando; o brilho é a aura do ::after (a sombra seria cortada pela máscara).
+   A arte vem cortada embaixo: some por completo antes da borda */
+.ref.espirito img {
+  opacity: .7; mix-blend-mode: screen; filter: saturate(1.15) brightness(1.05); animation: ura-flutua 4.5s ease-in-out infinite;
+  -webkit-mask: linear-gradient(#000 40%, transparent 84%); mask: linear-gradient(#000 40%, transparent 84%);
+}
 /* voando: linhas de velocidade atrás */
 .ref.voa::before {
   content: ""; position: absolute; inset: 20% 30% 25% -30%; z-index: -1; transform: rotate(-12deg);
@@ -113,13 +116,14 @@ body.trancado .cabeca .kanji { color: #3a2a2c; text-shadow: 10px 10px 0 #000; }
   -webkit-mask: linear-gradient(90deg, transparent, #000 60%, transparent); mask: linear-gradient(90deg, transparent, #000 60%, transparent);
 }
 .ref.voa img { animation: ura-flutua 3s ease-in-out infinite; }
-/* titã: sai de baixo, cortado pela borda */
-.ref.sobe { top: auto; bottom: -2%; }
-.ref.sobe img { -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+/* clicar: tranco e clarão (depois de .espirito e .voa, senão a flutuação ganha) */
+.ref.tranco img, .ref.tranco.espirito img, .ref.tranco.voa img { animation: ref-tranco .55s cubic-bezier(.3,1.6,.5,1); }
+/* titã: sai de baixo e some bem antes da borda, que o parallax pode empurrar para fora */
+.ref.sobe { top: auto; bottom: 7%; right: 0; }
 @keyframes ura-flutua { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
 
 /* portal fechado: só as silhuetas, com contorno vermelho */
-body.trancado .ref img { filter: brightness(0) drop-shadow(0 0 1px #e8322b) drop-shadow(0 0 16px #e8322b66); opacity: .45; mix-blend-mode: normal; }
+body.trancado .ref img { filter: brightness(0) drop-shadow(0 0 1.5px #e8322b) drop-shadow(0 0 22px #e8322b99); opacity: .75; mix-blend-mode: normal; }
 body.trancado .ura-logo { filter: brightness(0) drop-shadow(0 0 1px #e8322b); opacity: .6; }
 
 @media (max-width: 760px) {
@@ -127,25 +131,17 @@ body.trancado .ura-logo { filter: brightness(0) drop-shadow(0 0 1px #e8322b); op
   .ref img { opacity: .8; }
   .ref.voa::before { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .ref img, .ref.espirito img, .ref.voa img { animation: none; } }
-/* espaço no fim para o titã subir sozinho, e silhuetas mais visíveis com o portal fechado */
+@media (prefers-reduced-motion: reduce) { .ref img, .ref.espirito img, .ref.voa img, .ref.tranco img, .ref.tranco.espirito img, .ref.tranco.voa img { animation: none; } .ref img:hover { transform: none; } }
+/* espaço no fim para o titã subir sozinho */
 #ura { padding-bottom: clamp(220px, 42svh, 460px); }
 body.trancado main { min-height: 140svh; }
-body.trancado .ref img { opacity: .75; filter: brightness(0) drop-shadow(0 0 1.5px #e8322b) drop-shadow(0 0 22px #e8322b99); }
 /* sem corte seco: todo personagem se desfaz embaixo; os recortados na arte original somem mais cedo */
 .ref img { -webkit-mask: linear-gradient(#000 72%, transparent 98%); mask: linear-gradient(#000 72%, transparent 98%); }
-.ref img[src*="star-platinum"], .ref img[src*="naruto-"] { -webkit-mask: linear-gradient(#000 52%, transparent 92%); mask: linear-gradient(#000 52%, transparent 92%); }
+.ref img[src*="naruto-"] { -webkit-mask: linear-gradient(#000 52%, transparent 92%); mask: linear-gradient(#000 52%, transparent 92%); }
 .ref img[src*="ichigo-dangai"] {   /* cortado embaixo e nas laterais: fade nos três lados */
   -webkit-mask: linear-gradient(#000 50%, transparent 92%), linear-gradient(90deg, transparent, #000 16% 84%, transparent);
   -webkit-mask-composite: source-in;
   mask: linear-gradient(#000 50%, transparent 92%) intersect, linear-gradient(90deg, transparent, #000 16% 84%, transparent);
-}
-/* Star Platinum: a sombra era cortada pela máscara (borda reta). Agora a figura some numa vinheta oval
-   e o brilho é uma aura atrás dela, sem caixa */
-.ref.espirito img, .ref.espirito img:hover {
-  filter: saturate(1.15) brightness(1.05);
-  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 42%, #000 55%, transparent 100%);
-  mask: radial-gradient(ellipse 50% 50% at 50% 42%, #000 55%, transparent 100%);
 }
 .ref.espirito::after {
   content: ""; position: absolute; inset: -10% -15% 5%; z-index: -1; pointer-events: none;
@@ -157,18 +153,7 @@ body.trancado .ref.espirito::after { display: none; }
 /* etiquetas enfileiradas no meio, uma embaixo da outra: os cantos ficam livres para os personagens */
 .colagem { grid-template-columns: minmax(0, 520px); justify-content: center; gap: 38px; }
 .colagem > * { grid-column: 1; justify-self: stretch; max-width: none; }
-/* Star Platinum: vinheta mais leve, para ele aparecer inteiro */
-.ref.espirito img, .ref.espirito img:hover {
-  -webkit-mask: radial-gradient(ellipse 62% 60% at 50% 45%, #000 68%, transparent 100%);
-  mask: radial-gradient(ellipse 62% 60% at 50% 45%, #000 68%, transparent 100%);
-}
-/* titã: some bem antes da borda de baixo, que o parallax pode empurrar para fora */
-.ref.sobe { bottom: 7%; right: 0; }
 .ref.sobe img { -webkit-mask: linear-gradient(#000 52%, transparent 90%); mask: linear-gradient(#000 52%, transparent 90%); }
-/* Star Platinum: a arte vem cortada embaixo; some por completo antes da borda */
-.ref.espirito img, .ref.espirito img:hover {
-  -webkit-mask: linear-gradient(#000 40%, transparent 84%); mask: linear-gradient(#000 40%, transparent 84%);
-}
 /* celular: etiquetas mais estreitas, alternando de lado; os personagens ficam no espaço livre ao lado (ura.js) */
 @media (max-width: 760px) {
   body:not(.trancado) .colagem { gap: 30px; }

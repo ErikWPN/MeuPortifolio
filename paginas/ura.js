@@ -29,9 +29,11 @@
     const H = Math.max(1, document.documentElement.scrollHeight - innerHeight), p = scrollY / H;
     // fundo: as camadas descem devagar (a de trás quase parada) e seguem um pouco o mouse
     fundo.forEach((f, i) => { const k = [.04, .1, .18][i]; f.style.transform = `translate3d(${(-mx * k * 60).toFixed(1)}px, ${(-p * k * 600 - my * k * 30).toFixed(1)}px, 0) scale(${1.15 + k})`; });
-    // elenco: quanto maior v, mais rápido passa (mais perto); o mouse empurra para o lado oposto
-    refs.forEach((r) => {
-      const v = +r.dataset.v, c = r.getBoundingClientRect(), meio = (c.top + c.height / 2 - innerHeight / 2) / innerHeight;
+    // elenco: quanto maior v, mais rápido passa (mais perto); o mouse empurra para o lado oposto.
+    // Lê tudo antes de escrever, e pela posição sem transform (offsetTop), para o parallax não se realimentar
+    const topo = elenco.getBoundingClientRect().top, meios = refs.map((r) => (topo + r.offsetTop + r.offsetHeight / 2 - innerHeight / 2) / innerHeight);
+    refs.forEach((r, i) => {
+      const v = +r.dataset.v, meio = meios[i];
       r.style.setProperty("--py", `${(meio * v * (celular.matches ? -50 : -120)).toFixed(1)}px`);
       r.style.setProperty("--mx", `${(-mx * v * 26).toFixed(1)}px`);
       r.style.setProperty("--my", `${(-my * v * 16).toFixed(1)}px`);

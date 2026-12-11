@@ -52,7 +52,7 @@
       } else {
         const meia = Math.min(220, (v.width - 32) / 2), cx = Math.min(v.width - 16 - meia, Math.max(16 + meia, s.left - v.left + s.width / 2));
         caixa.style.setProperty("--cx", `${cx}px`);
-        caixa.style.setProperty("--cy", `${Math.min(v.height - caixa.offsetHeight - 20, s.bottom - v.top + 12)}px`);
+        caixa.style.setProperty("--cy", `${Math.max(0, Math.min(v.height - caixa.offsetHeight - 20, s.bottom - v.top + 12))}px`);
       }
     };
     setTimeout(() => { vista.appendChild(caixa); poe(); addEventListener("resize", poe); P.achou("enso"); }, 900);

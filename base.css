@@ -532,6 +532,7 @@ img, svg, canvas { -webkit-user-drag: none; }
 .topo nav a.ativo::after, .topo nav a[aria-current="page"]::after { transform: scaleX(1); }
 .topo nav a i { display: inline-block; transition: transform .35s cubic-bezier(.3,1.8,.5,1), color .2s; }
 .topo nav a:hover i { transform: translateY(-3px) rotate(-12deg) scale(1.25); color: var(--mundo, var(--acento)); }
+@media (prefers-reduced-motion: reduce) { .topo nav a:hover i { transform: none; } }
 .topo nav a:hover { color: #fff; text-shadow: 0 0 12px var(--mundo, var(--acento)); }
 
 /* ------------------------------------------------ KANJI GIGANTE: lanterna na cor do mundo onde o mouse passa */
@@ -597,3 +598,11 @@ body.pixelmenu .disco.girando { animation: none; }
 body.pixelmenu .disco.girando .disco-vinil { animation: gira-disco 2.4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { body.pixelmenu .disco.girando .disco-vinil { animation: none; } }
 
+
+/* ------------------------------------------------ TOQUE: área de 44px sem mudar o desenho
+   (links dos cards de projeto e marcadores de profundidade ficavam com 17px e 26px no celular) */
+.acoes-m a { display: inline-block; padding: 14px 0; margin: -14px 0; }
+@media (pointer: coarse) {
+  .prof a { position: relative; }
+  .prof a::before { content: ""; position: absolute; inset: -9px; }
+}
