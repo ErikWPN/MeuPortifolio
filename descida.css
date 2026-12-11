@@ -157,3 +157,8 @@ body.carregando .prof { opacity: 0; pointer-events: none; }
   .camada { will-change: auto; }
   #mundo3d { display: none; }
 }
+
+/* ------------------------------------------------ OBJETOS 3D INTERATIVOS (o canvas não recebe toque; o mundo3d.js mira e troca o cursor) */
+html.mira3d, html.mira3d * { cursor: pointer !important; }
+html.agarra3d, html.agarra3d * { cursor: grab !important; }
+html.arrasta3d, html.arrasta3d * { cursor: grabbing !important; user-select: none; }

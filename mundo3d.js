@@ -69,15 +69,22 @@ function inicia(THREE) {
   };
   const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+  /* --------------------------------------------- ATORES
+     Cada ator devolve { anima(p, t, dt), toques: [malhas que o mouse acerta], cursor, e as reações:
+     sobre(sim, pontoLocal) com o mouse em cima, clique(pontoLocal), e arrasto(dx)/solta() se arrastar. */
   const atores = [];
   const ator = (sel, fx, fy, tam, montar) => {
     const el = document.querySelector(sel); if (!el) return;
     const g = new Group(); g.visible = false; cena.add(g);
-    atores.push({ el, fx, fy, tam, g, anima: montar(g) });
+    atores.push({ el, fx, fy, tam, g, ctl: montar(g) });
   };
   const estreito = () => innerWidth < 760;
+  const aproxima = (a, b, k) => a + (b - a) * k;
+  const { Vector3, RingGeometry, TorusGeometry, DoubleSide } = THREE;
 
-  /* --------------------------------------------- TERRA 道: katana saindo da bainha */
+  /* --------------------------------------------- TERRA 道: katana · CORTE
+     mouse em cima: a lâmina brilha e a katana se inclina para o cursor
+     clique: desembainha na hora e dá um corte em arco, com rastro branco e as pétalas voando */
   ator("#terra .vista", .76, .56, () => (estreito() ? .34 : .22), (g) => {
     const k = new Group(); g.add(k); k.rotation.z = -.62;
     const saya = malha(new BoxGeometry(.16, 1.9, .1), toon(0x7a1010)); saya.position.y = -.25; k.add(saya);
@@ -89,35 +96,64 @@ function inicia(THREE) {
     const tsuba = malha(new CylinderGeometry(.19, .19, .05, 8), toon(0x1a1a1a)); tsuba.rotation.x = Math.PI / 2; tsuba.position.y = .72; espada.add(tsuba);
     const tsuka = malha(new BoxGeometry(.11, .55, .09), toon(0x2a1630)); tsuka.position.y = 1.02; espada.add(tsuka);
     for (let i = 0; i < 5; i++) { const fio = new Mesh(new BoxGeometry(.125, .03, .1), toon(0xe8322b)); fio.position.y = .8 + i * .1; fio.rotation.z = (i % 2 ? .5 : -.5); espada.add(fio); }
+    // rastro do corte: um arco branco que aparece e some
+    const rastro = new Mesh(new RingGeometry(1.25, 1.42, 40, 1, Math.PI * .15, Math.PI * 1.05), new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }));
+    rastro.position.z = .2; g.add(rastro);
     const petalas = pontos(70, 0xff9ec4, 7, [5, 4, 2]); g.add(petalas);
-    const pos = petalas.geometry.attributes.position;
-    return (p, t, dt) => {
-      // de 25% a 70% do caminho pela vista a lâmina sai; depois fica brilhando
-      const sai = suave(.22, .62, p);
-      espada.position.y = sai * 1.45;
-      brilho.material.opacity = suave(.55, .7, p) * (.35 + .35 * Math.sin(t * 3));
-      k.rotation.y = Math.sin(t * .6) * .25 + p * .6;
-      k.position.y = Math.sin(t * 1.1) * .05;
-      for (let i = 0; i < pos.count; i++) {
-        let y = pos.getY(i) - dt * (.25 + (i % 5) * .05);
-        if (y < -2) y += 4;
-        pos.setY(i, y); pos.setX(i, pos.getX(i) + Math.sin(t + i) * dt * .15);
-      }
-      pos.needsUpdate = true;
+    const pos = petalas.geometry.attributes.position, vel = new Float32Array(pos.count * 2);
+    let sobre = 0, alvoSobre = 0, mira = 0, corte = -1, fora = 0;
+    return {
+      toques: [saya, lamina, tsuka, tsuba], cursor: "mira3d",
+      sobre(sim, pt) { alvoSobre = sim ? 1 : 0; if (sim) mira = Math.max(-1, Math.min(1, pt.x)); },
+      clique() {
+        if (corte >= 0 && corte < .5) return;
+        corte = 0; fora = 1;
+        for (let i = 0; i < pos.count; i++) { const a = Math.random() * Math.PI * 2, f = 1.5 + Math.random() * 2.5; vel[i * 2] = Math.cos(a) * f; vel[i * 2 + 1] = Math.sin(a) * f + 1; }
+      },
+      anima(p, t, dt) {
+        sobre = aproxima(sobre, alvoSobre, .12);
+        fora = Math.max(0, fora - dt * .25);                         // depois do corte, fica fora uns segundos
+        const sai = Math.max(suave(.22, .62, p), Math.min(1, fora * 1.6));
+        espada.position.y = sai * 1.45;
+        let golpe = 0;
+        if (corte >= 0) { corte += dt; golpe = corte < .5 ? Math.sin(Math.PI * corte / .5) : 0; if (corte > 1) corte = -1; }
+        k.rotation.z = -.62 - golpe * 2.1 - sobre * mira * .25;
+        k.position.x = golpe * .35;
+        rastro.material.opacity = corte >= .08 && corte < .7 ? (1 - (corte - .08) / .62) * .85 : 0;
+        rastro.rotation.z = -.4 - (corte >= 0 ? corte * 2.2 : 0);
+        brilho.material.opacity = Math.max(suave(.55, .7, p) * (.35 + .35 * Math.sin(t * 3)), sobre * (.55 + .35 * Math.sin(t * 9)));
+        k.rotation.y = Math.sin(t * .6) * .25 + p * .6 + sobre * mira * .5;
+        k.position.y = Math.sin(t * 1.1) * .05 + sobre * .08;
+        for (let i = 0; i < pos.count; i++) {
+          const vx = vel[i * 2], vy = vel[i * 2 + 1];
+          let x = pos.getX(i) + vx * dt + Math.sin(t + i) * dt * .15, y = pos.getY(i) + vy * dt - dt * (.25 + (i % 5) * .05);
+          vel[i * 2] = vx * (1 - dt * 2.2); vel[i * 2 + 1] = vy * (1 - dt * 2.2);
+          if (y < -2) y += 4; if (y > 2.2) y -= 4; if (x > 2.6) x -= 5; if (x < -2.6) x += 5;
+          pos.setXY(i, x, y);
+        }
+        pos.needsUpdate = true;
+      },
     };
   });
 
-  /* --------------------------------------------- CAVERNAS 魂: cristais + orbes de espírito */
+  /* --------------------------------------------- CAVERNAS 魂: cristais · RESSONÂNCIA
+     mouse em cima: o aglomerado se abre, os cristais acendem e os orbes vêm atrás do cursor
+     clique: uma onda passa de cristal em cristal (pulam e clareiam) e um anel de luz se espalha */
   ator("#cavernas .vista", .74, .58, () => (estreito() ? .3 : .19), (g) => {
     const aglo = new Group(); g.add(aglo);
     const cores = [0x6fd3ff, 0xb6f0ff, 0x8a7dff, 0x4fe6d0];
     const geo = new OctahedronGeometry(.32, 0);
     const conf = [[0, 0, 0, 1.25, 0], [-.42, -.2, .1, .8, .5], [.4, -.25, -.05, .9, -.45], [.15, -.35, .3, .6, -.2], [-.2, -.38, -.3, .55, .3], [.55, -.4, .25, .45, -.8], [-.6, -.42, -.2, .5, .8]];
-    conf.forEach(([x, y, z, s, r], i) => {
+    const cristais = conf.map(([x, y, z, s, r], i) => {
       const c = malha(geo, toon(cores[i % 4], { emissive: cores[i % 4], emissiveIntensity: .15, transparent: true, opacity: .92 }), 1.1);
       c.scale.set(s * .8, s * 2.1, s * .8); c.position.set(x, y + s * .5, z); c.rotation.z = r; aglo.add(c);
+      const fora = new Vector3(x, .35, z); if (fora.lengthSq() < .2) fora.set(0, 1, 0); fora.normalize();
+      return { c, base: c.position.clone(), esc: c.scale.clone(), fora, cor: new Color(cores[i % 4]), d: Math.hypot(x, z) };
     });
+    const branco = new Color(0xffffff);
     const base = malha(new CylinderGeometry(.75, .9, .22, 7), toon(0x1a2238)); base.position.y = -.48; aglo.add(base);
+    const anel = new Mesh(new TorusGeometry(1, .03, 6, 48), new MeshBasicMaterial({ color: 0xb6f0ff, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
+    anel.rotation.x = Math.PI / 2; anel.position.y = -.35; g.add(anel);
     const orbes = [];
     for (let i = 0; i < 9; i++) {
       const o = new Mesh(new SphereGeometry(.05 + (i % 3) * .02, 10, 8), new MeshBasicMaterial({ color: i % 2 ? 0xb6f0ff : 0x8affd2, transparent: true, opacity: .9, blending: AdditiveBlending, depthWrite: false }));
@@ -125,16 +161,43 @@ function inicia(THREE) {
       g.add(o); orbes.push(o);
     }
     const poeira = pontos(60, 0x9fe8ff, 4, [4, 3, 2]); g.add(poeira);
-    return (p, t) => {
-      aglo.rotation.y = t * .35 + p * 3.2;
-      aglo.position.y = Math.sin(t * .9) * .06 + (1 - suave(0, .4, p)) * -.6;
-      aglo.scale.setScalar(.6 + .4 * suave(.05, .4, p));
-      orbes.forEach((o) => { const u = o.userData, a = t * u.v + u.f; o.position.set(Math.cos(a) * u.r, u.h + Math.sin(t * 1.3 + u.f) * .18, Math.sin(a) * u.r); });
-      poeira.rotation.y = t * .05;
+    let sobre = 0, alvoSobre = 0, onda = -1;
+    const ponto = new Vector3(), alvoPonto = new Vector3();
+    return {
+      toques: [...cristais.map((x) => x.c), base], cursor: "mira3d",
+      sobre(sim, pt) { alvoSobre = sim ? 1 : 0; if (sim) alvoPonto.copy(pt); },
+      clique() { onda = 0; },
+      anima(p, t, dt) {
+        sobre = aproxima(sobre, alvoSobre, .08);
+        ponto.lerp(alvoPonto, .15);
+        if (onda >= 0) { onda += dt; if (onda > 1.6) onda = -1; }
+        aglo.rotation.y = t * .35 + p * 3.2;
+        aglo.position.y = Math.sin(t * .9) * .06 + (1 - suave(0, .4, p)) * -.6;
+        aglo.scale.setScalar(.6 + .4 * suave(.05, .4, p));
+        for (const x of cristais) {
+          const w = onda >= 0 ? Math.max(0, 1 - Math.abs(onda * 2.4 - x.d * 1.6) * 1.8) : 0;   // a onda sai do centro
+          x.c.position.copy(x.base).addScaledVector(x.fora, sobre * .22 + w * .12);
+          x.c.scale.copy(x.esc).multiplyScalar(1 + w * .3);
+          x.c.material.color.copy(x.cor).lerp(branco, w * .7);
+          x.c.material.emissiveIntensity = .15 + sobre * .45 + w * 1.2;
+        }
+        const r = onda >= 0 ? onda / 1.6 : 1;
+        anel.scale.setScalar(.4 + r * 2.4); anel.material.opacity = onda >= 0 ? (1 - r) * .9 : 0;
+        orbes.forEach((o, i) => {
+          const u = o.userData, a = t * u.v * (1 + sobre) + u.f;
+          const ox = Math.cos(a) * u.r, oy = u.h + Math.sin(t * 1.3 + u.f) * .18, oz = Math.sin(a) * u.r;
+          // perto do mouse, os orbes trocam a órbita grande por uma pequena em volta do cursor
+          const rr = .18 + (i % 3) * .08;
+          o.position.set(aproxima(ox, ponto.x + Math.cos(a * 1.7) * rr, sobre), aproxima(oy, ponto.y + Math.sin(a * 1.7) * rr, sobre), aproxima(oz, ponto.z + .3, sobre));
+        });
+        poeira.rotation.y = t * .05;
+      },
     };
   });
 
-  /* --------------------------------------------- BUNKER 技: tubo de espécime enchendo */
+  /* --------------------------------------------- BUNKER 技: tubo de espécime · BATER NO VIDRO
+     mouse em cima: o tubo inclina para o cursor e o espécime nada na direção dele
+     clique: pancada no vidro, o tubo treme, o líquido balança, sobe uma rajada de bolhas e o espécime acende */
   ator("#bunker .vista", .76, .56, () => (estreito() ? .32 : .2), (g) => {
     const tubo = new Group(); g.add(tubo); tubo.rotation.x = .12;
     const metal = toon(0x5a5f55);
@@ -143,26 +206,46 @@ function inicia(THREE) {
     for (let i = 0; i < 3; i++) { const cano = malha(new CylinderGeometry(.06, .06, .5, 8), toon(0x3a3d33)); cano.position.set(-.25 + i * .25, 1.25, 0); tubo.add(cano); }
     const liquido = new Mesh(new CylinderGeometry(.44, .44, 1, 20), toon(0x2f9a14, { emissive: 0x145c00, emissiveIntensity: .3, transparent: true, opacity: .6, depthWrite: false }));
     tubo.add(liquido);
-    const bicho = malha(new TorusKnotGeometry(.16, .06, 64, 8, 2, 3), toon(0x1c3a12, { emissive: 0x0a2a00 }), 1.15); tubo.add(bicho);
+    const matBicho = toon(0x1c3a12, { emissive: 0x3aff00, emissiveIntensity: 0 });
+    const bicho = malha(new TorusKnotGeometry(.16, .06, 64, 8, 2, 3), matBicho, 1.15); tubo.add(bicho);
     const vidro = new Mesh(new CylinderGeometry(.5, .5, 1.7, 24, 1, true), new MeshBasicMaterial({ color: 0xbfffd0, transparent: true, opacity: .1, depthWrite: false }));
     tubo.add(vidro);
-    // hastes de metal segurando o vidro
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .4, h = malha(new BoxGeometry(.06, 1.75, .06), toon(0x6a6f63)); h.position.set(Math.cos(a) * .53, 0, Math.sin(a) * .53); tubo.add(h); }
     const reflexo = new Mesh(new PlaneGeometry(.07, 1.5), new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .35, depthWrite: false })); reflexo.position.set(-.3, 0, .46); tubo.add(reflexo);
     const bolhas = [];
-    for (let i = 0; i < 10; i++) { const b = new Mesh(new SphereGeometry(.035, 8, 6), new MeshBasicMaterial({ color: 0xeaffd0, transparent: true, opacity: .8 })); b.userData = { x: (Math.random() - .5) * .6, z: (Math.random() - .5) * .6, v: .25 + Math.random() * .4, f: Math.random() * 2 }; tubo.add(b); bolhas.push(b); }
-    return (p, t) => {
-      const nivel = .08 + .92 * suave(.12, .62, p), alto = 1.7 * nivel;
-      liquido.scale.y = alto; liquido.position.y = -.85 + alto / 2;
-      bicho.rotation.set(t * .5, t * .7, 0); bicho.position.y = Math.sin(t) * .08;
-      bicho.scale.setScalar(.5 + .5 * suave(.3, .7, p));
-      const topo = -.85 + alto;
-      bolhas.forEach((b) => { const u = b.userData, y = -.85 + ((t * u.v + u.f) % 1) * 1.7; b.position.set(u.x, y, u.z); b.visible = y < topo - .03; });
-      tubo.rotation.y = Math.sin(t * .4) * .3;
+    for (let i = 0; i < 16; i++) { const b = new Mesh(new SphereGeometry(.035, 8, 6), new MeshBasicMaterial({ color: 0xeaffd0, transparent: true, opacity: .8 })); b.userData = { x: (Math.random() - .5) * .6, z: (Math.random() - .5) * .6, v: .25 + Math.random() * .4, f: Math.random() * 2, y: Math.random() }; tubo.add(b); bolhas.push(b); }
+    let sobre = 0, alvoSobre = 0, mx = 0, my = 0, pancada = -1, susto = 0, rodopio = 0;
+    return {
+      toques: [vidro, tampa, fundo, liquido], cursor: "mira3d",
+      sobre(sim, pt) { alvoSobre = sim ? 1 : 0; if (sim) { mx = Math.max(-1, Math.min(1, pt.x)); my = Math.max(-1, Math.min(1, pt.y)); } },
+      clique() { pancada = 0; susto = 1; },
+      anima(p, t, dt) {
+        sobre = aproxima(sobre, alvoSobre, .1);
+        let amp = 0;
+        if (pancada >= 0) { pancada += dt; amp = Math.max(0, 1 - pancada / 1.3); if (pancada > 1.3) pancada = -1; }
+        susto = Math.max(0, susto - dt * .5);
+        const nivel = .08 + .92 * suave(.12, .62, p), alto = 1.7 * nivel;
+        const balanco = Math.sin((pancada < 0 ? 0 : pancada) * 18) * .14 * amp;
+        liquido.scale.set(1 + balanco, alto, 1 - balanco); liquido.position.y = -.85 + alto / 2;
+        tubo.position.x = Math.sin((pancada < 0 ? 0 : pancada) * 46) * .05 * amp;
+        tubo.rotation.z = aproxima(tubo.rotation.z, -mx * .16 * sobre, .1);
+        tubo.rotation.y = Math.sin(t * .4) * .3 * (1 - sobre);
+        rodopio += susto * 14 * dt;                                   // o susto faz o espécime rodopiar
+        bicho.rotation.set(t * .5, t * .7 + rodopio, 0);
+        bicho.position.x = aproxima(bicho.position.x, mx * .18 * sobre, .06);
+        bicho.position.y = aproxima(bicho.position.y, Math.sin(t) * .08 + my * .25 * sobre, .06);
+        bicho.scale.setScalar((.5 + .5 * suave(.3, .7, p)) * (1 + susto * .15));
+        matBicho.emissiveIntensity = susto * 1.4;
+        vidro.material.opacity = .1 + amp * .22;
+        const topo = -.85 + alto, rapido = 1 + amp * 4;
+        bolhas.forEach((b) => { const u = b.userData; u.y = (u.y + dt * u.v * rapido / 1.7) % 1; const y = -.85 + u.y * 1.7; b.position.set(u.x + balanco * .5, y, u.z); b.visible = y < topo - .03; });
+      },
     };
   });
 
-  /* --------------------------------------------- ABISMO 証: pedra rúnica acendendo */
+  /* --------------------------------------------- ABISMO 証: pedra rúnica · GIRAR
+     arrastar com o mouse gira a pedra (com inércia); quanto mais rápido ela gira, mais as runas
+     acendem e mais brasas sobem. No celular, um toque dá um empurrão. */
   ator("#abismo .vista", .74, .56, () => (estreito() ? .32 : .21), (g) => {
     const RUNAS = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
     const cv = document.createElement("canvas"); cv.width = 256; cv.height = 384;
@@ -174,24 +257,38 @@ function inicia(THREE) {
     const mapa = new CanvasTexture(cv); mapa.colorSpace = SRGBColorSpace;
     const pedra = new Group(); g.add(pedra);
     const mat = toon(0x4a4440, { emissive: 0xffffff, emissiveMap: mapa, emissiveIntensity: 0 });
-    // só a face da frente (+z, índice 4) leva as runas; as outras são pedra lisa
+    // as runas vão nas duas faces largas (frente e verso), para aparecerem girando
     const lisa = toon(0x3a3532);
-    const corpo = malha(new BoxGeometry(1, 1.5, .34), [lisa, lisa, toon(0x45403c), toon(0x2a2624), mat, lisa]);
+    const corpo = malha(new BoxGeometry(1, 1.5, .34), [lisa, lisa, toon(0x45403c), toon(0x2a2624), mat, mat]);
     pedra.add(corpo);
-    const base = malha(new BoxGeometry(1.4, .22, .6), toon(0x2a2624)); base.position.y = -.86; pedra.add(base);
+    const base = malha(new BoxGeometry(1.4, .22, .6), toon(0x2a2624)); base.position.y = -.86; g.add(base);
     const brasas = pontos(80, 0xff7a2a, 8, [3.4, 3, 1.6]); g.add(brasas);
     const pos = brasas.geometry.attributes.position;
-    return (p, t, dt) => {
-      mat.emissiveIntensity = suave(.15, .6, p) * (1.1 + .25 * Math.sin(t * 4));
-      pedra.rotation.y = -.5 + p * 1.0 + Math.sin(t * .5) * .08;
-      pedra.position.y = Math.sin(t * .8) * .05;
-      for (let i = 0; i < pos.count; i++) { let y = pos.getY(i) + dt * (.3 + (i % 4) * .1); if (y > 1.6) y -= 3; pos.setY(i, y); }
-      pos.needsUpdate = true;
-      brasas.material.opacity = .4 + .6 * suave(.1, .5, p);
+    let sobre = 0, alvoSobre = 0, ang = 0, vel = 0, segurando = false;
+    return {
+      toques: [corpo], cursor: "agarra3d",
+      sobre(sim) { alvoSobre = sim ? 1 : 0; },
+      arrasto(dx, dt) { segurando = true; ang += dx * .012; vel = aproxima(vel, (dx * .012) / Math.max(dt, .008), .5); },
+      solta() { segurando = false; },
+      clique() { vel += vel >= 0 ? 7 : -7; },
+      anima(p, t, dt) {
+        sobre = aproxima(sobre, alvoSobre, .1);
+        if (!segurando) { ang += vel * dt; vel *= Math.exp(-dt * 1.1); }
+        const giro = Math.min(1, Math.abs(vel) / 9);
+        mat.emissiveIntensity = Math.max(suave(.15, .6, p) * (1.1 + .25 * Math.sin(t * 4)), giro * 2.2, sobre * .9);
+        pedra.rotation.y = -.5 + p * 1.0 + Math.sin(t * .5) * .08 * (1 - giro) + ang;
+        pedra.position.y = Math.sin(t * .8) * .05 + giro * .12 + sobre * .04;
+        const sobe = 1 + giro * 4;
+        for (let i = 0; i < pos.count; i++) { let y = pos.getY(i) + dt * (.3 + (i % 4) * .1) * sobe; if (y > 1.6) y -= 3; pos.setY(i, y); }
+        pos.needsUpdate = true;
+        brasas.material.opacity = Math.min(1, .4 + .6 * suave(.1, .5, p) + giro * .4);
+      },
     };
   });
 
-  /* --------------------------------------------- ESTRATOS: o bloco que se parte quando você passa */
+  /* --------------------------------------------- ESTRATOS: bloco de terra · EMPURRAR
+     mouse em cima: os cubinhos fogem do cursor, abrindo uma cratera onde ele passa
+     clique: o bloco explode na hora e depois se monta de novo sozinho */
   const CORES_ESTRATO = [[0x3a2550, 0x9b5cff, 0x34e1ff], [0x7d5836, 0xe8322b, 0xd9b36a], [0x22344f, 0x6fd3ff, 0xb6f0ff], [0x3a3d33, 0x7dff3a, 0xffd23a]];
   document.querySelectorAll(".estrato").forEach((el, n) => {
     el.dataset.n = n;
@@ -199,30 +296,92 @@ function inicia(THREE) {
       const L = 3, cubo = new BoxGeometry(.3, .3, .3), cores = CORES_ESTRATO[n % 4];
       const inst = new InstancedMesh(cubo, toon(0xffffff), L * L * L);
       const borda = new InstancedMesh(cubo, tinta, L * L * L);
-      const dados = [], d = new Object3D(), cor = new Color();
+      const dados = [], d = new Object3D(), cor = new Color(), q = new Vector3(), dif = new Vector3();
       let k = 0;
       for (let x = 0; x < L; x++) for (let y = 0; y < L; y++) for (let z = 0; z < L; z++) {
         const o = [(x - 1) * .31, (y - 1) * .31, (z - 1) * .31];
         const dir = o.map((v) => v + (Math.random() - .5) * .25);
-        dados.push({ o, dir, giro: [(Math.random() - .5) * 6, (Math.random() - .5) * 6] });
+        dados.push({ o, dir, giro: [(Math.random() - .5) * 6, (Math.random() - .5) * 6], fuga: new Vector3() });
         cor.setHex(Math.random() < .2 ? cores[1 + (k % 2)] : cores[0]).offsetHSL(0, 0, (Math.random() - .5) * .08);
         inst.setColorAt(k++, cor);
       }
-      g.add(borda, inst);
-      return (p, t) => {
-        // 0 → 0,4: inteiro, girando; 0,4 → 0,8: estoura em pedaços (cada um com seu giro)
-        const boom = suave(.38, .8, p), sobe = Math.sin(t * 1.2) * .06;
-        g.rotation.set(.5 + p * .8, t * .5 + p * 2, 0);
-        dados.forEach((u, i) => {
-          d.position.set(u.o[0] + u.dir[0] * boom * 3.2, u.o[1] + u.dir[1] * boom * 3.2 + sobe - boom * boom * .9, u.o[2] + u.dir[2] * boom * 3.2);
-          d.rotation.set(u.giro[0] * boom, u.giro[1] * boom, 0);
-          d.scale.setScalar(1 - boom * .55);
-          d.updateMatrix(); inst.setMatrixAt(i, d.matrix);
-          d.scale.multiplyScalar(1.12); d.updateMatrix(); borda.setMatrixAt(i, d.matrix);
-        });
-        inst.instanceMatrix.needsUpdate = true; borda.instanceMatrix.needsUpdate = true;
+      const giro = new Group(); g.add(giro); giro.add(borda, inst);    // este grupo gira; o ponto do mouse é lido nele
+      let sobre = 0, alvoSobre = 0, estouro = -1;
+      const ponto = new Vector3(9, 9, 9);
+      return {
+        toques: [inst], cursor: "mira3d", raiz: giro,
+        sobre(sim, pt) { alvoSobre = sim ? 1 : 0; if (sim) ponto.copy(pt); },
+        clique() { if (estouro < 0 || estouro > 1) estouro = 0; },
+        anima(p, t, dt) {
+          sobre = aproxima(sobre, alvoSobre, .12);
+          let extra = 0;
+          if (estouro >= 0) { estouro += dt; extra = estouro < .22 ? suave(0, .22, estouro) : 1 - suave(.5, 1.9, estouro); if (estouro > 1.9) estouro = -1; }
+          const boom = Math.max(suave(.38, .8, p), extra), sobe = Math.sin(t * 1.2) * .06;
+          giro.rotation.set(.5 + p * .8, t * .5 * (1 - sobre * .7) + p * 2, 0);
+          dados.forEach((u, i) => {
+            q.set(u.o[0] + u.dir[0] * boom * 3.2, u.o[1] + u.dir[1] * boom * 3.2 + sobe - boom * boom * .9, u.o[2] + u.dir[2] * boom * 3.2);
+            // fuga: cada cubo perto do cursor é empurrado para longe dele (e volta devagar)
+            dif.copy(q).sub(ponto); const dist = dif.length() || 1;
+            const empurra = sobre * Math.max(0, .75 - dist) * 1.1;
+            u.fuga.lerp(dif.multiplyScalar(empurra / dist), .2);
+            q.add(u.fuga);
+            d.position.copy(q);
+            d.rotation.set(u.giro[0] * boom + u.fuga.y * 3, u.giro[1] * boom + u.fuga.x * 3, 0);
+            d.scale.setScalar(1 - boom * .55);
+            d.updateMatrix(); inst.setMatrixAt(i, d.matrix);
+            d.scale.multiplyScalar(1.12); d.updateMatrix(); borda.setMatrixAt(i, d.matrix);
+          });
+          inst.instanceMatrix.needsUpdate = true; borda.instanceMatrix.needsUpdate = true;
+          inst.computeBoundingSphere();
+        },
       };
     });
+  });
+
+  /* --------------------------------------------- MOUSE E TOQUE: mira (raycast) em quem estiver por cima */
+  const raio = new THREE.Raycaster(), ndc = new THREE.Vector2(), raiz = document.documentElement;
+  let px = -1, py = -1, ehMouse = true, arrastando = null, cursorAtual = "";
+  function mira(x, y) {
+    ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+    raio.setFromCamera(ndc, camera);
+    let melhor = null;
+    for (const a of atores) {
+      if (!a.g.visible) continue;
+      const h = raio.intersectObjects(a.ctl.toques, true)[0];
+      if (h && (!melhor || h.distance < melhor.h.distance)) melhor = { a, h };
+    }
+    if (!melhor) return null;
+    const dono = melhor.a.ctl.raiz || melhor.a.g;                    // ponto no espaço do próprio ator
+    return { a: melhor.a, local: dono.worldToLocal(melhor.h.point.clone()) };
+  }
+  function poeCursor(c) {
+    if (c === cursorAtual) return;
+    if (cursorAtual) raiz.classList.remove(cursorAtual);
+    if (c) raiz.classList.add(c);
+    cursorAtual = c;
+  }
+  addEventListener("pointermove", (e) => {
+    ehMouse = e.pointerType === "mouse"; px = e.clientX; py = e.clientY;
+    if (arrastando) { arrastando.mov += Math.abs(e.clientX - arrastando.x); arrastando.dx += e.clientX - arrastando.x; arrastando.x = e.clientX; }
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => { px = -1; }, { passive: true });
+  addEventListener("pointerdown", (e) => {
+    if (e.button > 0) return;
+    cena.updateMatrixWorld();
+    const m = mira(e.clientX, e.clientY);
+    if (!m) return;
+    acorda();
+    if (m.a.ctl.arrasto && e.pointerType === "mouse") {
+      e.preventDefault();                                            // não seleciona texto enquanto gira
+      arrastando = { a: m.a, x: e.clientX, mov: 0, dx: 0 };
+      poeCursor("arrasta3d");
+    } else m.a.ctl.clique?.(m.local);
+  });
+  addEventListener("pointerup", () => {
+    if (!arrastando) return;
+    const ar = arrastando; arrastando = null; poeCursor("");
+    ar.a.ctl.solta?.();
+    if (ar.a.ctl.clique && ar.mov < 5) ar.a.ctl.clique();
   });
 
   /* --------------------------------------------- LAÇO: só roda (e só desenha) com algum ator na tela */
@@ -241,16 +400,30 @@ function inicia(THREE) {
       a.g.visible = vis;
       if (!vis) continue;
       algum = true;
-      const p = Math.min(1, Math.max(0, (H - r.top) / (H + r.height)));
+      a.p = Math.min(1, Math.max(0, (H - r.top) / (H + r.height)));
       const tam = Math.min(W, H * 1.4) * a.tam();
       a.g.position.set(r.left + r.width * a.fx - W / 2, -(r.top + r.height * a.fy - H / 2), 0);
       a.g.scale.setScalar(tam / 2);
-      a.anima(p, t, dt);
     }
     cena.rotation.set(smy * .12, smx * .2, 0);
+    // mouse parado em cima de um ator (ou a página rolando por baixo dele): quem está sob o cursor reage
+    let alvo = null;
+    if (arrastando) {
+      arrastando.a.ctl.arrasto(arrastando.dx, dt); arrastando.dx = 0;
+    } else if (ehMouse && px >= 0 && algum) {
+      cena.updateMatrixWorld();
+      alvo = mira(px, py);
+      poeCursor(alvo ? alvo.a.ctl.cursor : "");
+    }
+    for (const a of atores) {
+      if (!a.g.visible) continue;
+      a.ctl.sobre?.(arrastando ? arrastando.a === a : alvo?.a === a, alvo?.a === a ? alvo.local : null);
+      a.ctl.anima(a.p, t, dt);
+    }
     if (algum) { renderer.render(cena, camera); limpo = false; }
     else {
       if (!limpo) { renderer.clear(); limpo = true; }
+      poeCursor("");
       para();
     }
   }
