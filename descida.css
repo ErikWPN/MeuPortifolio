@@ -196,3 +196,28 @@ html.arrasta3d, html.arrasta3d * { cursor: grabbing !important; user-select: non
 /* topo de cada mundo: um degradê da cor do chão some dentro da cena, por baixo da borda irregular do estrato */
 .bioma:not(#superficie) .camadas::after { content: ""; position: absolute; inset: 0 0 auto; height: 26%; z-index: 5;
   background: linear-gradient(to bottom, var(--chao) 0, color-mix(in srgb, var(--chao) 55%, transparent) 40%, transparent); }
+
+/* ------------------------------------------------ ADESIVOS: artes originais coladas nas laterais de cada mundo.
+   No desktop ficam na margem, fora do texto; em tela estreita espiam pela borda, atrás do conteúdo. */
+.adesivos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.bioma > .conteudo > .secao { position: relative; z-index: 1; }
+.adesivo {
+  position: absolute; width: var(--w, 140px); height: auto; rotate: var(--r, 0deg);
+  filter: drop-shadow(5px 5px 0 #000a); animation: adesivo-boia 6s ease-in-out infinite alternate;
+}
+.adesivo.esq { left: max(82px, calc(50% - 518px - var(--w, 140px))); }   /* nunca embaixo do medidor de profundidade */
+.adesivo.dir { left: calc(50% + 500px + 18px); }
+@keyframes adesivo-boia { from { translate: 0 0; } to { translate: 0 -10px; } }
+.a-rabisco   { --w: 150px; --r: 9deg; top: 110px; }
+.a-gogogo    { --w: 110px; --r: -6deg; top: 52%; animation-duration: 1.4s; }
+.a-hannya    { --w: 160px; --r: 6deg; top: 40px; }
+.a-perk1     { --w: 96px; --r: -8deg; top: 70px; }
+.a-perk2     { --w: 96px; --r: 7deg; top: 42%; animation-delay: -2s; }
+.a-perk3     { --w: 96px; --r: -4deg; bottom: 90px; animation-delay: -4s; }
+.a-guerreiro { --w: 165px; --r: -3deg; top: 150px; filter: drop-shadow(5px 5px 0 #000c) sepia(.15); }
+@media (max-width: 1239px) {
+  .adesivo { --w: 92px !important; opacity: .55; }
+  .adesivo.esq { left: -26px; }
+  .adesivo.dir { left: auto; right: -26px; }
+}
+@media (prefers-reduced-motion: reduce) { .adesivo { animation: none; } }

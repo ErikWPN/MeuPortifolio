@@ -60,7 +60,7 @@
     clearInterval(relogio);
     ["esq", "dir"].forEach((lado) => {
       const g = new Image();
-      g.src = "arte/gogogo.webp"; g.alt = ""; g.className = `gogogo ${lado}`;
+      g.src = "arte/v5/gogogo.webp"; g.alt = ""; g.className = `gogogo ${lado}`;
       document.body.appendChild(g);
       setTimeout(() => g.remove(), 4800);
     });
