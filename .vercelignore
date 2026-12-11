@@ -1,3 +1,7 @@
 # a pasta .dev só serve para a prévia local e para gerar o WPN
 .dev
 LEIA-ME.md
+
+# configuração do Claude Code (não é do site)
+.claude
+CLAUDE.md
