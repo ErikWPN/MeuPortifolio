@@ -239,7 +239,8 @@
       const r = c.alvo.getBoundingClientRect();
       if (r.bottom < -50 || r.top > H + 50) continue;              // fora da tela: nem mexe
       const rolou = Math.min(Math.max(-r.top, 0), r.height);        // quanto do mundo já passou pelo topo
-      for (const [el, f] of c.cam) el.style.transform = `translate3d(0, ${(rolou * f).toFixed(1)}px, 0)`;
+      // nunca desce mais do que a sobra acima do topo (offsetTop negativo): a borda de cima não aparece
+      for (const [el, f] of c.cam) el.style.transform = `translate3d(0, ${Math.min(rolou * f, Math.max(0, -el.offsetTop)).toFixed(1)}px, 0)`;
       if (c.kanji) {
         const p = (H - r.top) / (H + r.height);                    // 0 entrando, 1 saindo
         c.kanji.style.transform = `translate3d(0, ${(-40 - p * 25).toFixed(1)}%, 0) rotate(${(-4 + p * 8).toFixed(2)}deg)`;
@@ -296,7 +297,12 @@
     gsap.registerPlugin(window.ScrambleTextPlugin);
 
     // Lenis no relógio do GSAP; o parallax é atualizado no mesmo quadro do scroll suave
-    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 0.95 });
+    // rolagem com peso: segue a roda devagar (lerp baixo) e cada giro da roda / gesto do trackpad tem um teto,
+    // então um "arremesso" não atravessa três mundos de uma vez
+    lenis = new window.Lenis({
+      lerp: 0.065, smoothWheel: true, wheelMultiplier: 0.75, touchMultiplier: 1,
+      virtualScroll: (d) => { if (d.event.type === "wheel") d.deltaY = Math.max(-90, Math.min(90, d.deltaY)); return true; },
+    });
     lenis.on("scroll", () => { paralaxe(); pedeHud(); });
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
