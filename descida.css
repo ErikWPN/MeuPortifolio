@@ -353,7 +353,8 @@ body.descida .rodape {
 body.descida .rodape::before {
   content: ""; position: absolute; inset: 0; z-index: -2; image-rendering: pixelated;
   background:
-    linear-gradient(#0d0608 0, #0d060800 26%, #0a061200 60%, #0a0612d9 100%),
+    /* começa na mesma cor do fim do abismo e se desfaz devagar no céu da rua: sem linha */
+    linear-gradient(#1c1414 0, #1c1414e6 6%, #170f1899 18%, #120a1a40 32%, #0a061200 46%, #0a061200 62%, #0a0612d9 100%),
     url(arte/v4/superficie-3-frente.webp) center calc(100% + 60px - var(--p, 0) * 60px) / max(100%, 150svh) auto no-repeat,
     url(arte/v4/superficie-2-meio.webp) center calc(100% + 140px - var(--p, 0) * 140px) / max(100%, 170svh) auto no-repeat,
     url(arte/v4/superficie-1-fundo.webp) center calc(30% + var(--p, 0) * 30%) / cover no-repeat,
