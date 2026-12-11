@@ -162,3 +162,10 @@ body.trancado .ref.espirito::after { display: none; }
   -webkit-mask: radial-gradient(ellipse 62% 60% at 50% 45%, #000 68%, transparent 100%);
   mask: radial-gradient(ellipse 62% 60% at 50% 45%, #000 68%, transparent 100%);
 }
+/* titã: some bem antes da borda de baixo, que o parallax pode empurrar para fora */
+.ref.sobe { bottom: 7%; right: 0; }
+.ref.sobe img { -webkit-mask: linear-gradient(#000 52%, transparent 90%); mask: linear-gradient(#000 52%, transparent 90%); }
+/* Star Platinum: a arte vem cortada embaixo; some por completo antes da borda */
+.ref.espirito img, .ref.espirito img:hover {
+  -webkit-mask: linear-gradient(#000 40%, transparent 84%); mask: linear-gradient(#000 40%, transparent 84%);
+}
