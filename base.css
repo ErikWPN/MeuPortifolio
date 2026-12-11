@@ -398,7 +398,7 @@ body.carregando .menu9 { opacity: 0; pointer-events: none; }
   -webkit-text-stroke: 4px #000; paint-order: stroke; text-shadow: 10px 10px 0 #000;
   pointer-events: none; user-select: none; z-index: -1;
 }
-.cabeca h1 {
+.cabeca h1, .cabeca .tit {
   font: 400 clamp(54px, 12vw, 120px)/.95 var(--grafite); color: var(--papel);
   -webkit-text-stroke: 2px #000; paint-order: stroke; text-shadow: 5px 5px 0 #000;
 }

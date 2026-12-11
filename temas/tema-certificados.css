@@ -23,7 +23,7 @@ body::before {
 
 /* ---------- cabeça: 証 vermelho dentro do anel de runas rachado */
 .cabeca .kanji { color: var(--sangue); text-shadow: 10px 10px 0 #000; }
-.cabeca h1 { color: var(--osso); }
+.cabeca .tit { color: var(--osso); }
 .cabeca p { color: var(--osso); text-shadow: 0 0 8px #000, 2px 2px 0 #000; }
 .anel {
   position: absolute; z-index: -2; pointer-events: none;
@@ -95,7 +95,7 @@ body::before {
 /* ---------- segredo #6: runas tocáveis, anel que fecha */
 .anel { z-index: 0; }
 .cabeca .kanji { z-index: 1; }
-.cabeca h1, .cabeca p { position: relative; z-index: 2; }
+.cabeca .tit, .cabeca p { position: relative; z-index: 2; }
 .anel .alvo { fill: transparent; pointer-events: all; cursor: pointer; }
 .anel .runa-g:hover .runa { stroke: var(--osso); }
 .anel .runa-g.acesa .runa { stroke: #ff4b3f; filter: drop-shadow(0 0 3px #ff4b3f); }

@@ -21,11 +21,11 @@
 
   // as páginas do site (ordem do menu)
   const PAGINAS = [
-    { arq: "index.html", id: "inicio", kanji: "鬼", nome: "início", cor: "#9b5cff" },
-    { arq: "sobre.html", id: "sobre", kanji: "道", nome: "sobre", cor: "#c8281e" },
-    { arq: "projetos.html", id: "projetos", kanji: "魂", nome: "projetos", cor: "#3aa0ff" },
-    { arq: "skills.html", id: "skills", kanji: "技", nome: "skills", cor: "#7dff3a" },
-    { arq: "certificados.html", id: "certificados", kanji: "証", nome: "certificados", cor: "#b3161b" },
+    { arq: "index.html", id: "inicio", kanji: "鬼", nome: "início", cor: "#9b5cff", ancora: "superficie" },
+    { arq: "sobre.html", id: "sobre", kanji: "道", nome: "sobre", cor: "#c8281e", ancora: "terra" },
+    { arq: "projetos.html", id: "projetos", kanji: "魂", nome: "projetos", cor: "#3aa0ff", ancora: "cavernas" },
+    { arq: "skills.html", id: "skills", kanji: "技", nome: "skills", cor: "#7dff3a", ancora: "bunker" },
+    { arq: "certificados.html", id: "certificados", kanji: "証", nome: "certificados", cor: "#b3161b", ancora: "abismo" },
   ];
   // a secreta fica fora do menu, mas usa a mesma transição (vermelha e preta)
   const URA = { arq: "ura.html", id: "ura", kanji: "裏", nome: "裏", cor: "#e8322b" };
@@ -33,6 +33,8 @@
   // portal torii (desenho nosso): aparece no rodapé quando acha os 8 segredos
   const TORII = `<svg viewBox="0 0 64 56" aria-hidden="true"><g fill="#e8322b" stroke="#000" stroke-width="2.4" stroke-linejoin="round"><path d="M14 16h7v38h-7zM43 16h7v38h-7z"/><path d="M7 24h50v6H7z"/><path d="M2 7Q32 1 62 7l-2 7Q32 9 4 14z"/><path d="M9 14h46v5H9z"/><path d="M29 19h6v5h-6z"/></g></svg>`;
   const pagina = document.body.dataset.pagina || "inicio";
+  // v4 "Descida": tudo numa página só; ir a uma "página" é descer até o mundo dela
+  const unica = document.body.classList.contains("descida");
   const arqDe = (href) => { try { const u = new URL(href, location.href); return u.origin === location.origin ? (u.pathname.split("/").pop() || "index.html") : null; } catch { return null; } };
 
   // enfeites automáticos só andam quando estão na tela
@@ -136,13 +138,13 @@
 
   /* ===================================================== SEGREDOS (8 easter eggs, guardados só neste navegador) */
   const EGGS = [
-    { id: "gogogo",   nome: "ゴゴゴ",              pista: "início: às vezes o melhor é ficar parado" },
-    { id: "mascara",  nome: "máscara rachada",     pista: "início: o crachá não gosta de ficar virando" },
-    { id: "enso",     nome: "ensō",                pista: "sobre: o sol atrás do Fuji tem algo a dizer" },
-    { id: "chamas",   nome: "chamas azuis",        pista: "projetos: nem toda borboleta é só enfeite" },
-    { id: "rabisco",  nome: "rostinho rabiscado",  pista: "skills: o escudo vazio é tímido, insista" },
-    { id: "runas",    nome: "anel fechado",        pista: "certificados: as runas pedem uma ordem" },
-    { id: "metsu",    nome: "滅",                  pista: "qualquer página: pixe o muro até sair o kanji" },
+    { id: "gogogo",   nome: "ゴゴゴ",              pista: "superfície: às vezes o melhor é ficar parado" },
+    { id: "mascara",  nome: "máscara rachada",     pista: "superfície: o crachá não gosta de ficar virando" },
+    { id: "enso",     nome: "ensō",                pista: "terra (120 m): o sol vermelho tem algo a dizer" },
+    { id: "chamas",   nome: "chamas azuis",        pista: "cavernas (600 m): nem toda borboleta é só enfeite" },
+    { id: "rabisco",  nome: "rostinho rabiscado",  pista: "bunker (1500 m): o escudo vazio é tímido, insista" },
+    { id: "runas",    nome: "anel fechado",        pista: "abismo (3000 m): as runas pedem uma ordem" },
+    { id: "metsu",    nome: "滅",                  pista: "lá no rodapé: pixe o muro até sair o kanji" },
     { id: "umbrella", nome: "guarda-chuva",        pista: "terminal: um laboratório guarda um guarda-chuva" },
   ];
   const lerAchados = () => { try { return JSON.parse(localStorage.getItem("eggs") || "[]").filter((id) => EGGS.some((e) => e.id === id)); } catch { return []; } };
@@ -257,9 +259,14 @@
     add: '<circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6"/>',
   };
   const ir = (arq) => () => { const a = document.createElement("a"); a.href = arq; document.body.appendChild(a); a.click(); a.remove(); };
+  const irPag = (id) => () => {
+    const p = TODAS.find((x) => x.id === id); if (!p) return;
+    if (unica && p.ancora) { if (window.Descida) window.Descida.vai(p.ancora); else location.hash = p.ancora; return; }
+    ir(p.ancora ? `index.html#${p.ancora}` : p.arq)();
+  };
   const itens9 = [
-    ["user", "sobre", ir("sobre.html")], ["pasta", "projetos", ir("projetos.html")], ["code", "skills", ir("skills.html")],
-    ["medalha", "certificados", ir("certificados.html")], ["x", "fechar", null], ["casa", "início", ir("index.html")],
+    ["user", "sobre", irPag("sobre")], ["pasta", "projetos", irPag("projetos")], ["code", "skills", irPag("skills")],
+    ["medalha", "certificados", irPag("certificados")], ["x", "fechar", null], ["casa", "início", irPag("inicio")],
     ["term", "terminal", () => abreTerminal()], ["qr", "QR code", () => abreQR()], ["add", "salvar contato", () => vcard()],
   ];
   const menu9 = $("#menu9"), grade9 = $("#menu9-grade");
@@ -333,12 +340,12 @@
   const cd = (alvo) => {
     const p = (completo() ? TODAS : PAGINAS).find((x) => x.id === alvo || x.nome === alvo || (alvo === "~" && x.id === "inicio"));
     if (!p) { out(`cd: página não encontrada: ${esc(alvo)} — tente <span class="ok">ls</span>`, "erro"); return; }
-    fecha($("#modal-term")); ir(p.arq)();
+    fecha($("#modal-term")); irPag(p.id)();
   };
   const cmds = {
     help: () => out(`comandos disponíveis:
-  <span class="ok">ls</span>           páginas do site
-  <span class="ok">cd</span> <span class="fraco">página</span>     ir para uma página (ex.: cd projetos)
+  <span class="ok">ls</span>           mundos do site
+  <span class="ok">cd</span> <span class="fraco">mundo</span>      descer até um mundo (ex.: cd projetos)
   <span class="ok">sobre</span>        quem sou eu
   <span class="ok">experiencia</span>  onde trabalhei
   <span class="ok">projetos</span>     todos os projetos
@@ -373,7 +380,7 @@
     clear: () => { corpo.innerHTML = ""; },
     exit: () => fecha($("#modal-term")),
     sudo: () => out("permissão negada: este incidente será reportado 🚨", "erro"),
-    ls: () => out((completo() ? TODAS : PAGINAS).map((p) => `  <span class="ok">${p.kanji}</span> ${p.id}${p.id === pagina ? ' <span class="fraco">← você está aqui</span>' : ""}`).join("\n"), "info"),
+    ls: () => out((completo() ? TODAS : PAGINAS).map((p) => `  <span class="ok">${p.kanji}</span> ${p.id}${(unica ? p.ancora === window.Descida?.bioma : p.id === pagina) ? ' <span class="fraco">← você está aqui</span>' : ""}`).join("\n"), "info"),
     cd: (arg) => cd(arg || "~"),
     pwd: () => out(`~/${pagina === "inicio" ? "" : pagina}`),
     date: () => out(new Date().toLocaleString("pt-BR")),
@@ -407,7 +414,7 @@
     abre("#modal-term");
     if (!termIniciado) {
       termIniciado = true;
-      out(`<span class="ok">portfolio-os</span> v3.0  ·  ${new Date().toLocaleDateString("pt-BR")}\nVocê achou o terminal secreto 🕵️  Digite <span class="ok">help</span> para começar.\n`);
+      out(`<span class="ok">portfolio-os</span> v4.0 descida  ·  ${new Date().toLocaleDateString("pt-BR")}\nVocê achou o terminal secreto 🕵️  Digite <span class="ok">help</span> para começar.\n`);
       conta("terminal-aberto", "Abriu terminal");
     }
     setTimeout(() => inp.focus(), 50);

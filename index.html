@@ -5,92 +5,232 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#120b1a">
   <title>Portfólio</title>
-  <meta name="description" content="Portfólio, projetos, certificados e contato.">
+  <meta name="description" content="Portfólio de Erik Wesley: role para descer pelos mundos (sobre, projetos, skills e certificados).">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239b5cff' stroke='%23000' stroke-width='2'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Impact,sans-serif' font-size='17' fill='%2334e1ff' stroke='%23000' stroke-width='1'%3EW%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="fontes/sedgwick-ave-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/bricolage-grotesque-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fontes/yuji-syuku-kanji.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="arte/v4/superficie-2-meio.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="temas/tema-inicio.css">
+  <!-- os temas dos mundos de baixo não bloqueiam a primeira pintura (a superfície usa só base + tema-inicio) -->
+  <link rel="stylesheet" href="temas/v4-temas.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="temas/v4-temas.css"></noscript>
+  <link rel="stylesheet" href="descida.css">
 </head>
-<body class="carregando" data-pagina="inicio">
+<body class="carregando descida" data-pagina="inicio">
 
-  <!-- ============ ABERTURA: o pixador (abertura.js) ============ -->
+  <!-- ============ ABERTURA (só NFC / intro / toque longo no logo): abertura.js do v3 ============ -->
   <div id="abertura" aria-hidden="true">
     <svg id="ab-capa" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice"></svg>
     <button id="ab-pular" type="button">pular ›</button>
   </div>
 
-  <canvas id="fundo" aria-hidden="true"></canvas>
+  <!-- palco 3D compartilhado (mundo3d.js): transparente, por cima dos cenários, sem receber toques -->
+  <canvas id="mundo3d" aria-hidden="true"></canvas>
 
   <!-- ============ TOPO ============ -->
   <header class="topo">
     <button id="logo" class="logo" type="button" aria-label="WPN (toque 5 vezes para abrir o terminal; segure para rever a abertura)"><svg class="wpn-svg" aria-hidden="true"></svg></button>
-    <nav aria-label="Páginas">
-      <a href="index.html"><i>鬼</i>início</a>
-      <a href="sobre.html"><i>道</i>sobre</a>
-      <a href="projetos.html"><i>魂</i>projetos</a>
-      <a href="skills.html"><i>技</i>skills</a>
-      <a href="certificados.html"><i>証</i>certificados</a>
+    <nav aria-label="Mundos">
+      <a href="#superficie" data-bioma="superficie"><i>鬼</i>início</a>
+      <a href="#terra" data-bioma="terra"><i>道</i>sobre</a>
+      <a href="#cavernas" data-bioma="cavernas"><i>魂</i>projetos</a>
+      <a href="#bunker" data-bioma="bunker"><i>技</i>skills</a>
+      <a href="#abismo" data-bioma="abismo"><i>証</i>certificados</a>
     </nav>
   </header>
 
-  <main>
-    <!-- HERO -->
-    <section class="hero" id="inicio">
-      <span class="muro-oni" aria-hidden="true">鬼</span>
-      <div class="hero-esq">
-        <div class="lambe hero-lambe" id="hero-lambe">
-          <p class="ola">olá, eu sou</p>
-          <h1 id="nome"></h1>
-          <p class="frase"><span id="frase"></span><span class="cursor">|</span></p>
-          <p class="local" id="local"></p>
-        </div>
-        <div class="acoes" id="hero-acoes">
-          <button class="btn violeta" id="btn-contato" type="button">Salvar contato</button>
-          <a class="btn ciano" href="projetos.html">Ver projetos</a>
-          <button class="btn papel" id="btn-qr" type="button">QR code</button>
-          <button class="btn papel" id="btn-term" type="button">&gt;_ terminal</button>
-        </div>
-      </div>
+  <!-- medidor de profundidade (Terraria): mostra onde você está e leva a cada mundo -->
+  <nav class="prof" id="prof" aria-label="Profundidade">
+    <b class="prof-m" id="prof-m" aria-live="off">0 m</b>
+    <ol>
+      <li><a href="#superficie" data-bioma="superficie" aria-label="superfície, início">鬼</a></li>
+      <li><a href="#terra" data-bioma="terra" aria-label="terra, sobre">道</a></li>
+      <li><a href="#cavernas" data-bioma="cavernas" aria-label="cavernas, projetos">魂</a></li>
+      <li><a href="#bunker" data-bioma="bunker" aria-label="bunker, skills">技</a></li>
+      <li><a href="#abismo" data-bioma="abismo" aria-label="abismo, certificados">証</a></li>
+    </ol>
+    <i class="prof-trilho" aria-hidden="true"><i id="prof-barra"></i></i>
+  </nav>
 
-      <div class="hero-dir" id="hero-dir">
-        <img class="sol-oni" id="sol-oni" src="arte/hannya-sol.webp" width="272" height="410" alt="" decoding="async">
-        <svg class="arco" id="arco" viewBox="0 0 250 400" preserveAspectRatio="none" aria-hidden="true"><path id="arco-p" d="M4 400V125A121 121 0 01246 125V400"/></svg>
-        <!-- crachá: começa em 2D (cai na abertura) e vira 3D quando o Three.js carrega -->
-        <div class="cracha2d" id="cracha2d" role="img" aria-label="Crachá de Erik Wesley">
-          <div class="c2-fio"></div>
-          <div class="c2-cartao">
-            <div class="c2-foto" id="c2-foto"><span>sua foto</span></div>
-            <b class="c2-nome" id="c2-nome"></b>
-            <small class="c2-cargo" id="c2-cargo"></small>
-            <svg class="wpn-svg c2-wpn" aria-hidden="true"></svg>
+  <main>
+    <!-- ===================================================== 0 m · SUPERFÍCIE 鬼 (início) -->
+    <section class="bioma" id="superficie" data-bioma="superficie" data-prof="0">
+      <div class="camadas" aria-hidden="true">
+        <div class="camada c1"><img src="arte/v4/superficie-1-fundo.webp" alt="" width="1376" height="768" fetchpriority="low"></div>
+        <div class="camada c2"><img src="arte/v4/superficie-2-meio.webp" alt="" width="1376" height="768" fetchpriority="high"></div>
+        <div class="camada c3"><img src="arte/v4/superficie-3-frente.webp" alt="" width="1376" height="768" fetchpriority="low" decoding="async"></div>
+      </div>
+      <div class="hero" id="inicio">
+        <span class="muro-oni" aria-hidden="true">鬼</span>
+        <div class="hero-esq">
+          <div class="lambe hero-lambe" id="hero-lambe">
+            <p class="ola">olá, eu sou</p>
+            <h1 id="nome"></h1>
+            <p class="frase"><span id="frase"></span><span class="cursor">|</span></p>
+            <p class="local" id="local"></p>
+          </div>
+          <div class="acoes" id="hero-acoes">
+            <button class="btn violeta" id="btn-contato" type="button">Salvar contato</button>
+            <a class="btn ciano" href="#terra">Descer ▼</a>
+            <button class="btn papel" id="btn-qr" type="button">QR code</button>
+            <button class="btn papel" id="btn-term" type="button">&gt;_ terminal</button>
           </div>
         </div>
-        <div class="cracha3d" id="cracha3d" aria-hidden="true"></div>
-      </div>
 
-      <div class="lateral" id="lateral" aria-hidden="true"><span lang="ja">エリック</span><svg class="wpn-svg"></svg></div>
-      <a class="desce" href="#portas" aria-label="Rolar para baixo"><span></span></a>
+        <div class="hero-dir" id="hero-dir">
+          <img class="sol-oni" id="sol-oni" src="arte/hannya-sol.webp" width="272" height="410" alt="" decoding="async">
+          <svg class="arco" id="arco" viewBox="0 0 250 400" preserveAspectRatio="none" aria-hidden="true"><path id="arco-p" d="M4 400V125A121 121 0 01246 125V400"/></svg>
+          <div class="cracha2d" id="cracha2d" role="img" aria-label="Crachá de Erik Wesley">
+            <div class="c2-fio"></div>
+            <div class="c2-cartao">
+              <div class="c2-foto" id="c2-foto"><span>sua foto</span></div>
+              <b class="c2-nome" id="c2-nome"></b>
+              <small class="c2-cargo" id="c2-cargo"></small>
+              <svg class="wpn-svg c2-wpn" aria-hidden="true"></svg>
+            </div>
+          </div>
+          <div class="cracha3d" id="cracha3d" aria-hidden="true"></div>
+        </div>
+
+        <div class="lateral" id="lateral" aria-hidden="true"><span lang="ja">エリック</span><svg class="wpn-svg"></svg></div>
+        <a class="desce" href="#terra" aria-label="Descer para o próximo mundo"><span></span></a>
+      </div>
     </section>
 
-    <section id="portas" class="secao revela">
-      <h2 class="pixado">entra aí</h2>
-      <nav class="portas" aria-label="Páginas do portfólio">
-        <a class="porta" href="sobre.html" style="--f:#f3ead8;--t:#1a1714;--c:#c8281e"><b aria-hidden="true">道</b><span>sobre<small>quem sou e por onde passei</small></span></a>
-        <a class="porta" href="projetos.html" style="--f:#0b1020;--t:#ece6da;--c:#3aa0ff"><b aria-hidden="true">魂</b><span>projetos<small>faculdade, pessoais e trabalho</small></span></a>
-        <a class="porta" href="skills.html" style="--f:#0d0f0a;--t:#e9ecdf;--c:#7dff3a"><b aria-hidden="true">技</b><span>skills<small>o que uso e o que estudo</small></span></a>
-        <a class="porta" href="certificados.html" style="--f:#2a2a2e;--t:#e6dccb;--c:#b3161b"><b aria-hidden="true">証</b><span>certificados<small>cursos e eventos</small></span></a>
-      </nav>
+    <div class="estrato" data-de="superficie" data-para="terra" aria-hidden="true"><canvas></canvas><span>▼ 道</span></div>
+
+    <!-- ===================================================== 120 m · TERRA 道 (sobre) -->
+    <section class="bioma" id="terra" data-bioma="terra" data-prof="120" aria-labelledby="t-terra">
+      <div class="vista cabeca">
+        <div class="camadas" aria-hidden="true">
+          <div class="camada c1"><img data-src="arte/v4/terra-1-fundo.webp" alt="" width="1376" height="768" decoding="async"></div>
+          <div class="camada c2"><img data-src="arte/v4/terra-2-meio.webp" alt="" width="1376" height="768" decoding="async"></div>
+          <div class="camada c3"><img data-src="arte/v4/terra-3-frente.webp" alt="" width="1376" height="768" decoding="async"></div>
+        </div>
+        <!-- segredo #3: o sol pintado na camada de fundo (o botão anda junto com ela, via descida.js) -->
+        <button class="sol-sobre" id="sol-sobre" type="button" aria-label="Sol vermelho"></button>
+        <span class="kanji" aria-hidden="true">道</span>
+        <div class="vista-txt">
+          <p class="metros">▼ 120 m · terra</p>
+          <h2 class="tit" id="t-terra">sobre</h2>
+          <p>Analista de TI que resolve no código. O caminho até aqui.</p>
+        </div>
+      </div>
+      <div class="conteudo">
+        <section class="secao revela" id="quem">
+          <h2 class="pixado">quem sou</h2>
+          <div class="quem">
+            <p id="bio" class="bio-tinta"></p>
+            <div class="hankos" id="stats"></div>
+          </div>
+        </section>
+        <section class="secao" id="experiencia">
+          <h2 class="pixado revela">caminho</h2>
+          <ol id="lista-exp" class="caminho"></ol>
+        </section>
+      </div>
+    </section>
+
+    <div class="estrato" data-de="terra" data-para="cavernas" aria-hidden="true"><canvas></canvas><span>▼ 魂</span></div>
+
+    <!-- ===================================================== 600 m · CAVERNAS 魂 (projetos) -->
+    <section class="bioma" id="cavernas" data-bioma="cavernas" data-prof="600" aria-labelledby="t-cavernas">
+      <div class="vista cabeca">
+        <div class="camadas" aria-hidden="true">
+          <div class="camada c1"><img data-src="arte/v4/cavernas-1-fundo.webp" alt="" width="1376" height="768" decoding="async"></div>
+          <div class="camada c2"><img data-src="arte/v4/cavernas-2-meio.webp" alt="" width="1376" height="768" decoding="async"></div>
+          <div class="camada c3"><img data-src="arte/v4/cavernas-3-frente.webp" alt="" width="1376" height="768" decoding="async"></div>
+        </div>
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+          <symbol id="asa" viewBox="0 -12 50 60"><path d="M2 20C10-6 40-12 46 2c4 12-12 20-40 22zM4 24c20 2 32 12 26 24-4 8-16 4-20-4l6 16-10-18c-2-8-3-12-2-18z"/></symbol>
+        </svg>
+        <div class="chamas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="kanji" aria-hidden="true">魂</span>
+        <div class="vista-txt">
+          <p class="metros">▼ 600 m · cavernas</p>
+          <h2 class="tit" id="t-cavernas">projetos</h2>
+          <p>Da faculdade, de casa e do trabalho.</p>
+        </div>
+        <div class="borboletas" aria-hidden="true">
+          <svg class="borboleta b1" viewBox="-50 -30 100 76"><g class="asa d"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><g class="asa e"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><ellipse cx="0" cy="12" rx="3" ry="14"/><path class="antena" d="M-1 0q-5-12-12-16M1 0q5-12 12-16"/></svg>
+          <svg class="borboleta b2" viewBox="-50 -30 100 76"><g class="asa d"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><g class="asa e"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><ellipse cx="0" cy="12" rx="3" ry="14"/><path class="antena" d="M-1 0q-5-12-12-16M1 0q5-12 12-16"/></svg>
+          <svg class="borboleta b3" viewBox="-50 -30 100 76"><g class="asa d"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><g class="asa e"><use href="#asa" x="0" y="-12" width="50" height="60"/></g><ellipse cx="0" cy="12" rx="3" ry="14"/><path class="antena" d="M-1 0q-5-12-12-16M1 0q5-12 12-16"/></svg>
+        </div>
+      </div>
+      <div class="conteudo">
+        <section class="secao revela" id="lista-projetos">
+          <div class="abas" role="tablist" aria-label="Tipo de projeto">
+            <button class="aba ativa" data-aba="faculdade" role="tab" aria-selected="true" type="button">faculdade</button>
+            <button class="aba" data-aba="pessoais" role="tab" aria-selected="false" type="button">pessoais</button>
+            <button class="aba" data-aba="trabalho" role="tab" aria-selected="false" type="button">trabalho</button>
+          </div>
+          <div class="missoes" id="cards"></div>
+        </section>
+      </div>
+    </section>
+
+    <div class="estrato" data-de="cavernas" data-para="bunker" aria-hidden="true"><canvas></canvas><span>▼ 技</span></div>
+
+    <!-- ===================================================== 1500 m · BUNKER 技 (skills) -->
+    <section class="bioma" id="bunker" data-bioma="bunker" data-prof="1500" aria-labelledby="t-bunker">
+      <div class="vista cabeca">
+        <div class="camadas" aria-hidden="true">
+          <div class="camada c1"><img data-src="arte/v4/bunker-1-fundo.webp" alt="" width="1376" height="768" decoding="async"></div>
+          <div class="camada c2"><img data-src="arte/v4/bunker-2-meio.webp" alt="" width="1376" height="768" decoding="async"></div>
+          <div class="camada c3"><img data-src="arte/v4/bunker-3-frente.webp" alt="" width="1376" height="768" decoding="async"></div>
+        </div>
+        <span class="kanji" aria-hidden="true">技</span>
+        <div class="vista-txt">
+          <p class="metros">▼ 1500 m · bunker</p>
+          <h2 class="tit" id="t-bunker">skills</h2>
+          <p>Cada escudo é uma tecnologia. Toque num deles para ver onde usei, o que estudei e os certificados.</p>
+        </div>
+      </div>
+      <div class="conteudo">
+        <section class="secao" id="skills">
+          <p class="legenda-perk"><span class="cheio"></span>aceso: uso no dia a dia <span class="enchendo"></span>enchendo: em desenvolvimento</p>
+          <div class="arsenal" id="arsenal"></div>
+          <div class="perk-painel" id="perk-painel" hidden aria-live="polite"></div>
+          <div id="lista-skills" class="skills mais"></div>
+        </section>
+      </div>
+    </section>
+
+    <div class="estrato" data-de="bunker" data-para="abismo" aria-hidden="true"><canvas></canvas><span>▼ 証</span></div>
+
+    <!-- ===================================================== 3000 m · FUNDO 証 (certificados) -->
+    <section class="bioma" id="abismo" data-bioma="abismo" data-prof="3000" aria-labelledby="t-abismo">
+      <div class="vista cabeca">
+        <div class="camadas" aria-hidden="true">
+          <div class="camada c1"><img data-src="arte/v4/fundo-1-fundo.webp" alt="" width="1376" height="768" decoding="async"></div>
+          <div class="camada c2"><img data-src="arte/v4/fundo-2-meio.webp" alt="" width="1376" height="768" decoding="async"></div>
+          <div class="camada c3"><img data-src="arte/v4/fundo-3-frente.webp" alt="" width="1376" height="768" decoding="async"></div>
+        </div>
+        <svg class="anel" id="anel-runas" viewBox="0 0 200 200" aria-hidden="true"></svg>
+        <span class="kanji" aria-hidden="true">証</span>
+        <div class="vista-txt">
+          <p class="metros">▼ 3000 m · abismo</p>
+          <h2 class="tit" id="t-abismo">certificados</h2>
+          <p id="cert-resumo">Cursos e eventos, cada um com a credencial.</p>
+        </div>
+      </div>
+      <div class="conteudo">
+        <section class="secao" id="certificados">
+          <div id="saloes"></div>
+        </section>
+      </div>
     </section>
   </main>
 
-  <script src="dados.js"></script>
-  <script src="img/wpn.js"></script>
-  <script src="rede.js"></script>
-  <script src="comum.js"></script>
-  <script src="paginas/inicio.js"></script>
-  <script src="abertura.js"></script>
+  <script defer src="dados.js"></script>
+  <script defer src="img/wpn.js"></script>
+  <script defer src="comum.js"></script>
+  <script defer src="paginas/inicio.js"></script>
+  <script defer src="abertura.js"></script>
+  <script defer src="descida.js"></script>
   <script type="module" src="cracha3d.js"></script>
+  <script type="module" src="mundo3d.js"></script>
 </body>
 </html>

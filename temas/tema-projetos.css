@@ -24,7 +24,7 @@ body::before {
   color: var(--osso); -webkit-text-stroke: 0;
   text-shadow: 0 0 24px #3aa0ffaa, 0 0 70px #3aa0ff66;
 }
-.cabeca h1 { color: var(--osso); -webkit-text-stroke: 0; text-shadow: 0 0 18px #3aa0ff88, 4px 4px 0 #000; }
+.cabeca .tit { color: var(--osso); -webkit-text-stroke: 0; text-shadow: 0 0 18px #3aa0ff88, 4px 4px 0 #000; }
 .cabeca { overflow: visible; }
 .cabeca p { color: var(--reiatsu); margin-top: 30px; }
 

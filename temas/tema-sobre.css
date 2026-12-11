@@ -38,7 +38,7 @@ body::before {
   background: var(--hanko); border-radius: 48% 52% 50% 47% / 51% 46% 54% 49%;
   cursor: default;
 }
-.cabeca h1 { color: var(--sumi); -webkit-text-stroke: 0; text-shadow: 4px 4px 0 var(--hanko); }
+.cabeca .tit { color: var(--sumi); -webkit-text-stroke: 0; text-shadow: 4px 4px 0 var(--hanko); }
 .cabeca p { color: var(--sumi); font-weight: 600; background: #f3ead8cc; width: fit-content; padding: 2px 6px; }
 
 /* ---------- títulos das seções: tinta + sombra hanko */

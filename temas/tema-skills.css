@@ -32,7 +32,7 @@ body::before {
   animation: pisca 7s steps(1) infinite;
 }
 @keyframes pisca { 0%, 91%, 94%, 97%, 100% { opacity: 1; } 92%, 96% { opacity: .55; } }
-.cabeca h1 { color: var(--osso); }
+.cabeca .tit { color: var(--osso); }
 .cabeca p { color: var(--osso); text-shadow: 0 0 6px #000, 0 0 14px #000, 2px 2px 0 #000; }
 
 /* ---------- legenda */

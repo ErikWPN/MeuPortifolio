@@ -29,8 +29,9 @@
   }
 
   function preparaGSAP() {
-    if (!gsapPronto) gsapPronto = carrega(B + "gsap.min.js")
-      .then(() => Promise.all([carrega(B + "DrawSVGPlugin.min.js"), carrega(B + "MotionPathPlugin.min.js")]))
+    // a Descida (v4) pode já ter carregado o GSAP: não baixa de novo
+    if (!gsapPronto) gsapPronto = (window.gsap ? Promise.resolve() : carrega(B + "gsap.min.js"))
+      .then(() => Promise.all([window.DrawSVGPlugin ? 0 : carrega(B + "DrawSVGPlugin.min.js"), window.MotionPathPlugin ? 0 : carrega(B + "MotionPathPlugin.min.js")]))
       .then(() => { gsap.registerPlugin(DrawSVGPlugin, MotionPathPlugin); });
     return gsapPronto;
   }

@@ -15,3 +15,7 @@ Thumbs.db
 
 # imagens de referência originais (não vão para o site; os recortes ficam em arte/)
 artes/
+.superpowers/
+
+# registro local de gasto com a API de imagens (fica só nesta máquina)
+ferramentas/gastos.csv

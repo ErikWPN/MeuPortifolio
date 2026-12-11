@@ -1,0 +1,159 @@
+/* ==========================================================
+   descida.css · v4 "Descida": a página única onde rolar é cavar
+   camadas de pixel art com parallax (descida.js), estratos de terra
+   entre os mundos, medidor de profundidade e o palco 3D (mundo3d.js)
+   ========================================================== */
+
+body.descida { background: #0a0612; overflow-x: clip; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* palco 3D: fixo, transparente, nunca recebe toque (atores só aparecem nas vistas e nos estratos) */
+#mundo3d {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5;
+  pointer-events: none; opacity: 0; transition: opacity .8s;
+}
+#mundo3d.pronto { opacity: 1; }
+
+/* ------------------------------------------------ BIOMAS */
+.bioma { position: relative; isolation: isolate; scroll-margin-top: 0; }
+.bioma > .conteudo { position: relative; padding: 10px 0 60px; }
+
+/* camadas de pixel art: cada uma cobre a largura e se apoia embaixo; o JS move em Y com velocidades diferentes */
+.camadas { position: absolute; inset: 0; overflow: hidden; z-index: -2; pointer-events: none; }
+.camada {
+  position: absolute; left: 50%; bottom: 0; aspect-ratio: 1376 / 768; translate: -50% 0;
+  will-change: transform; backface-visibility: hidden;
+}
+.camada img { display: block; width: 100%; height: 100%; image-rendering: pixelated; user-select: none; }
+.camada.c1 { width: max(100%, calc(100svh * 16 / 9 * 1.12)); bottom: -6%; }
+.camada.c2 { width: max(100%, calc(78svh * 16 / 9)); bottom: -3%; }
+.camada.c3 { width: max(100%, calc(66svh * 16 / 9)); bottom: -2%; }
+
+/* ------------------------------------------------ SUPERFÍCIE (o herói do v3 por cima da rua) */
+#superficie { min-height: 100svh; }
+/* as camadas da rua ocupam só a primeira tela: o herói pode crescer (JS, fontes) sem empurrar o cenário (CLS) */
+#superficie > .camadas { bottom: auto; height: 100svh; }
+#superficie .hero { position: relative; z-index: 1; }
+#superficie .muro-oni { color: #2a184099; }
+/* véu escuro só embaixo: a rua continua aparecendo e o texto lê bem */
+#superficie::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 22svh; z-index: -1; pointer-events: none;
+  background: linear-gradient(transparent, #0a0612);
+}
+@media (max-width: 820px) {
+  #superficie .camada.c3 { opacity: .9; }
+  #superficie .hero-lambe { box-shadow: 7px 7px 0 var(--violeta), 0 10px 30px #000a; }
+}
+
+/* ------------------------------------------------ VISTA (a cena de abertura de cada mundo) */
+.vista.cabeca {
+  width: 100%; max-width: none; margin: 0; min-height: 100svh; overflow: hidden;
+  padding: 120px clamp(18px, 5vw, 64px) clamp(70px, 14svh, 130px);
+  justify-content: flex-end;
+}
+.vista::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 58%; z-index: -1; pointer-events: none;
+  background: linear-gradient(transparent, var(--chao, #0a0612) 92%);
+}
+.vista .kanji { opacity: .9; z-index: -1; }
+.vista-txt { position: relative; z-index: 2; max-width: 640px; }
+.vista-txt .tit { will-change: contents; }
+.metros {
+  display: inline-block; margin-bottom: 8px; padding: 3px 9px; border: 2px solid #000;
+  font: 700 12px/1.4 var(--sans); letter-spacing: .04em; background: #000c; color: #fff; box-shadow: 3px 3px 0 #000;
+}
+
+/* cores de chão de cada mundo (o véu da vista e o estrato usam) */
+#superficie { --chao: #0a0612; }
+#terra { --chao: #f3ead8; }
+#cavernas { --chao: #0b1020; }
+#bunker { --chao: #0d0f0a; }
+#abismo { --chao: #1c1414; }
+#abismo { background: #1c1414; }
+
+/* terra: o papel claro precisa de um véu claro, e o texto ganha fundo de papel */
+#terra .vista-txt .tit, #terra .vista-txt p:not(.metros) { position: relative; }
+#terra .vista::after { height: 50%; }
+
+/* segredo #3: o botão do sol casa com o sol pintado (posição calculada no descida.js) */
+#terra .vista .sol-sobre {
+  position: absolute; z-index: 0; right: auto; top: 0; left: 0;
+  width: 120px; translate: -50% -50%; background: #d8402e; opacity: .001; transition: opacity .25s;
+}
+#terra .vista .sol-sobre:hover, #terra .vista .sol-sobre:focus-visible { opacity: .35; outline: 3px solid var(--sumi); }
+#terra .vista .sol-sobre.derrete { opacity: 1; }
+#terra .vista .sol-sobre.enso { opacity: 1; }
+#terra .citacao-enso { margin-top: 18px; }
+
+/* cavernas: chamas e borboletas por cima da cena */
+#cavernas .borboletas { z-index: 3; }
+#cavernas .chamas { z-index: 0; opacity: .75; }
+
+/* fundo: o anel de runas fica no alto, girando por cima da lava */
+#abismo .vista .anel { z-index: 1; top: 42%; }
+
+/* ------------------------------------------------ CONTEÚDO de cada mundo (os blocos do v3) */
+.conteudo .secao:first-child { padding-top: 40px; }
+#cavernas .conteudo, #bunker .conteudo, #abismo .conteudo {
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%, #ffffff08, transparent 70%),
+    var(--chao);
+}
+
+/* ------------------------------------------------ ESTRATOS: a terra entre os mundos (canvas pintado pelo descida.js) */
+.estrato { position: relative; height: clamp(220px, 42svh, 420px); overflow: hidden; background: #2a1d14; }
+.estrato canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.estrato span {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1;
+  font: 400 clamp(40px, 9vw, 84px)/1 var(--kanji); color: #fff; letter-spacing: .1em;
+  -webkit-text-stroke: 3px #000; paint-order: stroke; text-shadow: 5px 5px 0 #000; opacity: .9;
+}
+
+/* ------------------------------------------------ MEDIDOR DE PROFUNDIDADE */
+.prof {
+  position: fixed; left: 12px; top: 50%; translate: 0 -50%; z-index: 9;
+  display: grid; justify-items: center; gap: 8px; padding: 10px 6px;
+  background: #000a; border: 2px solid #000; border-radius: 14px; box-shadow: 3px 3px 0 #000;
+  transition: opacity .4s;
+}
+body.carregando .prof { opacity: 0; pointer-events: none; }
+.prof-m { font: 700 11px/1 var(--sans); color: #fff; min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.prof ol { list-style: none; display: grid; gap: 6px; margin: 0; padding: 0; position: relative; z-index: 1; }
+.prof a {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  font: 400 17px/1 var(--kanji); color: #fffb; text-decoration: none; border: 2px solid transparent;
+  transition: background .25s, color .25s, transform .25s;
+}
+.prof a:hover, .prof a:focus-visible { color: #fff; transform: scale(1.1); }
+.prof a.ativo { background: var(--c, #9b5cff); color: #000; border-color: #000; }
+.prof a[data-bioma="superficie"] { --c: #9b5cff; }
+.prof a[data-bioma="terra"] { --c: #e8322b; }
+.prof a[data-bioma="cavernas"] { --c: #6fd3ff; }
+.prof a[data-bioma="bunker"] { --c: #7dff3a; }
+.prof a[data-bioma="abismo"] { --c: #ff5a1f; }
+.prof-trilho { position: absolute; left: 50%; top: 34px; bottom: 12px; width: 3px; translate: -50% 0; background: #ffffff1f; border-radius: 2px; }
+.prof-trilho i { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: linear-gradient(#9b5cff, #6fd3ff, #7dff3a, #ff5a1f); border-radius: 2px; }
+
+/* topo: o link do mundo atual fica marcado */
+.topo nav a.ativo { opacity: 1; text-decoration: underline 3px var(--acento); text-underline-offset: 6px; }
+
+@media (max-width: 760px) {
+  /* no celular o medidor vira um selo pequeno no canto de baixo */
+  .prof { top: auto; bottom: calc(18px + env(safe-area-inset-bottom)); translate: none; padding: 6px 8px; grid-auto-flow: column; gap: 6px; }
+  .prof ol { display: flex; gap: 0; }
+  .prof li { display: none; }
+  .prof li:has(a.ativo) { display: block; }
+  .prof a { width: 26px; height: 26px; font-size: 15px; }
+  .prof-trilho { display: none; }
+}
+
+/* ------------------------------------------------ TÍTULO EMBARALHADO (ScrambleText): os glifos usam a fonte de kanji */
+.tit .embaralha { font-family: var(--kanji); font-size: .6em; vertical-align: .25em; opacity: .85; }
+.vista-txt .tit { white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .camada { will-change: auto; }
+  #mundo3d { display: none; }
+}
