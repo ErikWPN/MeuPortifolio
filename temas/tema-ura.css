@@ -140,3 +140,17 @@ body.trancado .ref img { opacity: .75; filter: brightness(0) drop-shadow(0 0 1.5
   -webkit-mask-composite: source-in;
   mask: linear-gradient(#000 50%, transparent 92%) intersect, linear-gradient(90deg, transparent, #000 16% 84%, transparent);
 }
+/* Star Platinum: a sombra era cortada pela máscara (borda reta). Agora a figura some numa vinheta oval
+   e o brilho é uma aura atrás dela, sem caixa */
+.ref.espirito img, .ref.espirito img:hover {
+  filter: saturate(1.15) brightness(1.05);
+  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 42%, #000 55%, transparent 100%);
+  mask: radial-gradient(ellipse 50% 50% at 50% 42%, #000 55%, transparent 100%);
+}
+.ref.espirito::after {
+  content: ""; position: absolute; inset: -10% -15% 5%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, #8a5cff55 0, #34e1ff22 38%, transparent 68%);
+  filter: blur(8px); animation: ura-flutua 4.5s ease-in-out infinite;
+}
+body.trancado .ref.espirito::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .ref.espirito::after { animation: none; } }
