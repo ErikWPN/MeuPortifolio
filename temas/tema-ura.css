@@ -132,3 +132,11 @@ body.trancado .ura-logo { filter: brightness(0) drop-shadow(0 0 1px #e8322b); op
 #ura { padding-bottom: clamp(220px, 42svh, 460px); }
 body.trancado main { min-height: 140svh; }
 body.trancado .ref img { opacity: .75; filter: brightness(0) drop-shadow(0 0 1.5px #e8322b) drop-shadow(0 0 22px #e8322b99); }
+/* sem corte seco: todo personagem se desfaz embaixo; os recortados na arte original somem mais cedo */
+.ref img { -webkit-mask: linear-gradient(#000 72%, transparent 98%); mask: linear-gradient(#000 72%, transparent 98%); }
+.ref img[src*="star-platinum"], .ref img[src*="naruto-"] { -webkit-mask: linear-gradient(#000 52%, transparent 92%); mask: linear-gradient(#000 52%, transparent 92%); }
+.ref img[src*="ichigo-dangai"] {   /* cortado embaixo e nas laterais: fade nos três lados */
+  -webkit-mask: linear-gradient(#000 50%, transparent 92%), linear-gradient(90deg, transparent, #000 16% 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(#000 50%, transparent 92%) intersect, linear-gradient(90deg, transparent, #000 16% 84%, transparent);
+}
