@@ -34,11 +34,13 @@
     sessionStorage.setItem("introVista", "1");
     if (veioDoNFC) toast("conectado via NFC");
   };
-  // abertura completa: só para quem encostou no crachá NFC (?nfc=1) ou pediu (comando intro / toque longo no logo).
-  // Quem chega pelo link normal ganha uma entrada rápida em CSS (o GSAP nem carrega).
+  // abertura da lua: 1x por visita (na aba), e sempre para quem encostou o crachá NFC (?nfc=1) ou pediu
+  // (comando intro / toque longo no logo). Quem já viu, chegou com #mundo no link ou pediu menos movimento
+  // ganha a entrada rápida em CSS.
   const pediu = sessionStorage.getItem("querIntro") === "1";
   sessionStorage.removeItem("querIntro");
-  const abre = !poucoMovimento && (veioDoNFC || pediu);
+  const primeiraVez = !sessionStorage.getItem("introVista") && !location.hash && scrollY < 10;
+  const abre = !poucoMovimento && (veioDoNFC || pediu || primeiraVez);
   window.deveAbrir = () => abre;
   if (!abre) {
     document.body.classList.remove("carregando");

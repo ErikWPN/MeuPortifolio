@@ -227,8 +227,6 @@ html.arrasta3d, html.arrasta3d * { cursor: grabbing !important; user-select: non
 /* partículas do ambiente (particulas.js): por cima de tudo, mas nunca recebem toque */
 #particulas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; image-rendering: pixelated; }
 
-/* sem o arco azul em volta do crachá (fica no HTML só porque a abertura ainda anima ele) */
-#superficie .arco { display: none; }
 
 /* início: a máscara oni fica embaixo do crachá (sem encostar nele) e エリック do lado direito do crachá */
 #superficie .hero-dir .sol-oni { right: auto; left: 50%; top: 366px; width: min(230px, 60%); margin-left: calc(min(230px, 60%) / -2); z-index: 0; }

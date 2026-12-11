@@ -20,9 +20,10 @@
 </head>
 <body class="carregando descida" data-pagina="inicio">
 
-  <!-- ============ ABERTURA (só NFC / intro / toque longo no logo): abertura.js do v3 ============ -->
+  <!-- ============ ABERTURA (1x por visita, e sempre pelo NFC / intro / toque longo no logo): abertura.js ============ -->
   <div id="abertura" aria-hidden="true">
-    <svg id="ab-capa" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice"></svg>
+    <div id="ab-nome"></div>
+    <div id="ab-clarao"></div>
     <button id="ab-pular" type="button">pular ›</button>
   </div>
 
@@ -82,7 +83,6 @@
 
         <div class="hero-dir" id="hero-dir">
           <img class="sol-oni" id="sol-oni" src="arte/v5/oni.webp" width="287" height="252" alt="" decoding="async">
-          <svg class="arco" id="arco" viewBox="0 0 250 400" preserveAspectRatio="none" aria-hidden="true"><path id="arco-p" d="M4 400V125A121 121 0 01246 125V400"/></svg>
           <div class="cracha2d" id="cracha2d" role="img" aria-label="Crachá de Erik Wesley">
             <div class="c2-fio"></div>
             <div class="c2-cartao">
