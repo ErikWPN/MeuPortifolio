@@ -80,12 +80,14 @@ function inicia(THREE) {
   };
   const estreito = () => innerWidth < 760;
   const aproxima = (a, b, k) => a + (b - a) * k;
-  const { Vector3, RingGeometry, TorusGeometry, DoubleSide } = THREE;
+  const { Vector3, TorusGeometry } = THREE;
+  // os objetos dos mundos ficam no canto de baixo, sob o kanji (que ocupa o alto da direita)
+  const CANTO_X = .87, CANTO_Y = .8;
 
-  /* --------------------------------------------- TERRA 道: katana · CORTE
+  /* --------------------------------------------- TERRA 道: katana · DESEMBAINHAR
      mouse em cima: a lâmina brilha e a katana se inclina para o cursor
-     clique: desembainha na hora e dá um corte em arco, com rastro branco e as pétalas voando */
-  ator("#terra .vista", .76, .56, () => (estreito() ? .34 : .22), (g) => {
+     clique: tira a espada da bainha (brilho e pétalas); outro clique guarda de volta */
+  ator("#terra .vista", CANTO_X - .02, CANTO_Y - .07, () => (estreito() ? .3 : .19), (g) => {
     const k = new Group(); g.add(k); k.rotation.z = -.62;
     const saya = malha(new BoxGeometry(.16, 1.9, .1), toon(0x7a1010)); saya.position.y = -.25; k.add(saya);
     [-.9, .2].forEach((y) => { const anel = malha(new BoxGeometry(.19, .05, .13), toon(0xd9b36a)); anel.position.y = y; saya.add(anel); });
@@ -96,38 +98,36 @@ function inicia(THREE) {
     const tsuba = malha(new CylinderGeometry(.19, .19, .05, 8), toon(0x1a1a1a)); tsuba.rotation.x = Math.PI / 2; tsuba.position.y = .72; espada.add(tsuba);
     const tsuka = malha(new BoxGeometry(.11, .55, .09), toon(0x2a1630)); tsuka.position.y = 1.02; espada.add(tsuka);
     for (let i = 0; i < 5; i++) { const fio = new Mesh(new BoxGeometry(.125, .03, .1), toon(0xe8322b)); fio.position.y = .8 + i * .1; fio.rotation.z = (i % 2 ? .5 : -.5); espada.add(fio); }
-    // rastro do corte: um arco branco que aparece e some
-    const rastro = new Mesh(new RingGeometry(1.25, 1.42, 40, 1, Math.PI * .15, Math.PI * 1.05), new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }));
-    rastro.position.z = .2; g.add(rastro);
     const petalas = pontos(70, 0xff9ec4, 7, [5, 4, 2]); g.add(petalas);
     const pos = petalas.geometry.attributes.position, vel = new Float32Array(pos.count * 2);
-    let sobre = 0, alvoSobre = 0, mira = 0, corte = -1, fora = 0;
+    // aberta: null = segue a rolagem (sai só um pouco); true/false = o visitante decidiu no clique
+    let sobre = 0, alvoSobre = 0, mira = 0, aberta = null, sai = 0, vSai = 0, lampejo = 0;
     return {
       toques: [saya, lamina, tsuka, tsuba], cursor: "mira3d",
       sobre(sim, pt) { alvoSobre = sim ? 1 : 0; if (sim) mira = Math.max(-1, Math.min(1, pt.x)); },
       clique() {
-        if (corte >= 0 && corte < .5) return;
-        corte = 0; fora = 1;
-        for (let i = 0; i < pos.count; i++) { const a = Math.random() * Math.PI * 2, f = 1.5 + Math.random() * 2.5; vel[i * 2] = Math.cos(a) * f; vel[i * 2 + 1] = Math.sin(a) * f + 1; }
+        aberta = sai < .6;
+        if (aberta) {
+          lampejo = 1;
+          for (let i = 0; i < pos.count; i += 2) { const a = Math.random() * Math.PI * 2, f = .6 + Math.random() * 1.2; vel[i * 2] = Math.cos(a) * f; vel[i * 2 + 1] = Math.sin(a) * f + .4; }
+        }
       },
       anima(p, t, dt) {
         sobre = aproxima(sobre, alvoSobre, .12);
-        fora = Math.max(0, fora - dt * .25);                         // depois do corte, fica fora uns segundos
-        const sai = Math.max(suave(.22, .62, p), Math.min(1, fora * 1.6));
-        espada.position.y = sai * 1.45;
-        let golpe = 0;
-        if (corte >= 0) { corte += dt; golpe = corte < .5 ? Math.sin(Math.PI * corte / .5) : 0; if (corte > 1) corte = -1; }
-        k.rotation.z = -.62 - golpe * 2.1 - sobre * mira * .25;
-        k.position.x = golpe * .35;
-        rastro.material.opacity = corte >= .08 && corte < .7 ? (1 - (corte - .08) / .62) * .85 : 0;
-        rastro.rotation.z = -.4 - (corte >= 0 ? corte * 2.2 : 0);
-        brilho.material.opacity = Math.max(suave(.55, .7, p) * (.35 + .35 * Math.sin(t * 3)), sobre * (.55 + .35 * Math.sin(t * 9)));
-        k.rotation.y = Math.sin(t * .6) * .25 + p * .6 + sobre * mira * .5;
-        k.position.y = Math.sin(t * 1.1) * .05 + sobre * .08;
+        const alvo = aberta === null ? suave(.22, .62, p) * .55 : aberta ? 1 : 0;
+        // mola amortecida: sai rápido e assenta sem tremer; guardar é um pouco mais lento
+        const rigidez = aberta === false ? 60 : 90;
+        vSai += ((alvo - sai) * rigidez - vSai * 14) * dt; sai += vSai * dt;
+        espada.position.y = sai * 2.05;
+        lampejo = Math.max(0, lampejo - dt * 1.6);
+        k.rotation.z = -.62 - sobre * mira * .2;
+        brilho.material.opacity = Math.max(suave(.55, .7, p) * (.3 + .3 * Math.sin(t * 3)), sobre * (.5 + .3 * Math.sin(t * 9)), lampejo);
+        k.rotation.y = Math.sin(t * .6) * .25 + p * .6 + sobre * mira * .4;
+        k.position.y = Math.sin(t * 1.1) * .05 + sobre * .06 - sai * .35;
         for (let i = 0; i < pos.count; i++) {
           const vx = vel[i * 2], vy = vel[i * 2 + 1];
           let x = pos.getX(i) + vx * dt + Math.sin(t + i) * dt * .15, y = pos.getY(i) + vy * dt - dt * (.25 + (i % 5) * .05);
-          vel[i * 2] = vx * (1 - dt * 2.2); vel[i * 2 + 1] = vy * (1 - dt * 2.2);
+          vel[i * 2] = vx * (1 - dt * 1.5); vel[i * 2 + 1] = vy * (1 - dt * 1.5);
           if (y < -2) y += 4; if (y > 2.2) y -= 4; if (x > 2.6) x -= 5; if (x < -2.6) x += 5;
           pos.setXY(i, x, y);
         }
@@ -139,7 +139,7 @@ function inicia(THREE) {
   /* --------------------------------------------- CAVERNAS 魂: cristais · RESSONÂNCIA
      mouse em cima: o aglomerado se abre, os cristais acendem e os orbes vêm atrás do cursor
      clique: uma onda passa de cristal em cristal (pulam e clareiam) e um anel de luz se espalha */
-  ator("#cavernas .vista", .74, .58, () => (estreito() ? .3 : .19), (g) => {
+  ator("#cavernas .vista", CANTO_X, CANTO_Y, () => (estreito() ? .27 : .17), (g) => {
     const aglo = new Group(); g.add(aglo);
     const cores = [0x6fd3ff, 0xb6f0ff, 0x8a7dff, 0x4fe6d0];
     const geo = new OctahedronGeometry(.32, 0);
@@ -198,7 +198,7 @@ function inicia(THREE) {
   /* --------------------------------------------- BUNKER 技: tubo de espécime · BATER NO VIDRO
      mouse em cima: o tubo inclina para o cursor e o espécime nada na direção dele
      clique: pancada no vidro, o tubo treme, o líquido balança, sobe uma rajada de bolhas e o espécime acende */
-  ator("#bunker .vista", .76, .56, () => (estreito() ? .32 : .2), (g) => {
+  ator("#bunker .vista", CANTO_X, CANTO_Y, () => (estreito() ? .28 : .17), (g) => {
     const tubo = new Group(); g.add(tubo); tubo.rotation.x = .12;
     const metal = toon(0x5a5f55);
     const tampa = malha(new CylinderGeometry(.55, .6, .2, 16), metal); tampa.position.y = .95; tubo.add(tampa);
@@ -246,7 +246,7 @@ function inicia(THREE) {
   /* --------------------------------------------- ABISMO 証: pedra rúnica · GIRAR
      arrastar com o mouse gira a pedra (com inércia); quanto mais rápido ela gira, mais as runas
      acendem e mais brasas sobem. No celular, um toque dá um empurrão. */
-  ator("#abismo .vista", .74, .56, () => (estreito() ? .32 : .21), (g) => {
+  ator("#abismo .vista", CANTO_X, CANTO_Y, () => (estreito() ? .28 : .18), (g) => {
     const RUNAS = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
     const cv = document.createElement("canvas"); cv.width = 256; cv.height = 384;
     const c = cv.getContext("2d");
@@ -287,7 +287,7 @@ function inicia(THREE) {
   });
 
   /* --------------------------------------------- ESTRATOS: bloco de terra · EMPURRAR
-     mouse em cima: os cubinhos fogem do cursor, abrindo uma cratera onde ele passa
+     mouse em cima: o bloco desacelera e se abre de leve, e os cubinhos perto do cursor se afastam devagar
      clique: o bloco explode na hora e depois se monta de novo sozinho */
   const CORES_ESTRATO = [[0x3a2550, 0x9b5cff, 0x34e1ff], [0x7d5836, 0xe8322b, 0xd9b36a], [0x22344f, 0x6fd3ff, 0xb6f0ff], [0x3a3d33, 0x7dff3a, 0xffd23a]];
   document.querySelectorAll(".estrato").forEach((el, n) => {
@@ -306,27 +306,32 @@ function inicia(THREE) {
         inst.setColorAt(k++, cor);
       }
       const giro = new Group(); g.add(giro); giro.add(borda, inst);    // este grupo gira; o ponto do mouse é lido nele
-      let sobre = 0, alvoSobre = 0, estouro = -1;
-      const ponto = new Vector3(9, 9, 9);
+      // a mira acerta uma esfera fixa e invisível, não os cubos: se acertasse os cubos, eles fugiriam
+      // do cursor, o mouse "sairia" do bloco, eles voltariam... e o bloco ficaria pulando
+      const alvoMira = new Mesh(new SphereGeometry(.62, 12, 8), new MeshBasicMaterial({ visible: false })); giro.add(alvoMira);
+      let sobre = 0, alvoSobre = 0, estouro = -1, ang = 0;
+      const ponto = new Vector3(9, 9, 9), alvoPonto = new Vector3(9, 9, 9);
       return {
-        toques: [inst], cursor: "mira3d", raiz: giro,
-        sobre(sim, pt) { alvoSobre = sim ? 1 : 0; if (sim) ponto.copy(pt); },
+        toques: [alvoMira], cursor: "mira3d", raiz: giro,
+        sobre(sim, pt) { alvoSobre = sim ? 1 : 0; if (sim) alvoPonto.copy(pt); },
         clique() { if (estouro < 0 || estouro > 1) estouro = 0; },
         anima(p, t, dt) {
-          sobre = aproxima(sobre, alvoSobre, .12);
+          sobre = aproxima(sobre, alvoSobre, .05);
+          ponto.lerp(alvoPonto, .08);
           let extra = 0;
           if (estouro >= 0) { estouro += dt; extra = estouro < .22 ? suave(0, .22, estouro) : 1 - suave(.5, 1.9, estouro); if (estouro > 1.9) estouro = -1; }
           const boom = Math.max(suave(.38, .8, p), extra), sobe = Math.sin(t * 1.2) * .06;
-          giro.rotation.set(.5 + p * .8, t * .5 * (1 - sobre * .7) + p * 2, 0);
+          ang += dt * .5 * (1 - sobre * .75);
+          giro.rotation.set(.5 + p * .8, ang + p * 2, 0);
           dados.forEach((u, i) => {
             q.set(u.o[0] + u.dir[0] * boom * 3.2, u.o[1] + u.dir[1] * boom * 3.2 + sobe - boom * boom * .9, u.o[2] + u.dir[2] * boom * 3.2);
-            // fuga: cada cubo perto do cursor é empurrado para longe dele (e volta devagar)
+            // o bloco se abre um pouco, e quem está perto do cursor se afasta mais (e tudo volta devagar)
             dif.copy(q).sub(ponto); const dist = dif.length() || 1;
-            const empurra = sobre * Math.max(0, .75 - dist) * 1.1;
-            u.fuga.lerp(dif.multiplyScalar(empurra / dist), .2);
+            const empurra = sobre * (.05 + Math.max(0, .6 - dist) * .3);
+            u.fuga.lerp(dif.multiplyScalar(empurra / dist), .06);
             q.add(u.fuga);
             d.position.copy(q);
-            d.rotation.set(u.giro[0] * boom + u.fuga.y * 3, u.giro[1] * boom + u.fuga.x * 3, 0);
+            d.rotation.set(u.giro[0] * boom, u.giro[1] * boom, 0);
             d.scale.setScalar(1 - boom * .55);
             d.updateMatrix(); inst.setMatrixAt(i, d.matrix);
             d.scale.multiplyScalar(1.12); d.updateMatrix(); borda.setMatrixAt(i, d.matrix);

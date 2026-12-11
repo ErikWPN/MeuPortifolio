@@ -27,7 +27,7 @@
     </li>`
   ).join("");
 
-  /* ----- segredo #3: o sol derrete e vira ensō + a citação escolhida */
+  /* ----- segredo #3: o sol pintado ganha um ensō de pincel + a citação escolhida */
   const sol = $("#sol-sobre");
   sol.addEventListener("click", () => {
     if (sol.classList.contains("derrete")) return;
@@ -40,6 +40,6 @@
       sol.classList.add("enso");
       sol.closest(".cabeca").after(caixa);
       P.achou("enso");
-    }, 1100);
+    }, 120);
   });
 })();

@@ -143,6 +143,26 @@
       g.fillStyle = mistura(de.terra[0], "#000000", .45);
       for (let s = 0; s < comp; s++) { g.fillRect(x, y, 1, 1); y++; if (r() < .3) x += r() < .5 ? -1 : 1; }
     }
+    // bordas: o estrato invade os mundos vizinhos (margem negativa no CSS) com borda irregular,
+    // em vez de um corte reto. Em cima, morros de terra; embaixo, terra pingando para dentro do mundo novo.
+    const SOBRA = Math.ceil(56 / CEL);
+    let hc = SOBRA * .6, hb = SOBRA * .6;
+    for (let x = 0; x < W; x++) {
+      hc = Math.max(1, Math.min(SOBRA, hc + (r() - .5) * 2.2));
+      hb = Math.max(1, Math.min(SOBRA, hb + (r() - .5) * 2.2));
+      const cima = Math.round(hc);
+      const pinga = r() < .09 ? Math.floor(r() * SOBRA) : 0;           // de vez em quando uma gota de terra desce mais
+      const baixo = Math.max(0, Math.round(hb) - pinga);
+      g.clearRect(x, 0, 1, cima);
+      g.clearRect(x, H - baixo, 1, baixo);
+      g.fillStyle = de.topo; g.fillRect(x, cima, 1, 1 + (r() < .5 ? 1 : 0));
+      g.fillStyle = para.terra[2]; g.fillRect(x, H - baixo - 1, 1, 1);
+      // poeira solta perto da borda: a transição se desfaz em pixels em vez de acabar numa linha
+      for (let k = 0; k < 2; k++) {
+        if (r() < .35) { g.fillStyle = de.terra[k]; g.fillRect(x, cima - 1 - Math.floor(r() * r() * SOBRA), 1, 1); }
+        if (r() < .35) { g.fillStyle = para.terra[k]; g.fillRect(x, H - baixo + Math.floor(r() * r() * SOBRA), 1, 1); }
+      }
+    }
   }
   const estratos = $$(".estrato");
   const pintaTodos = () => estratos.forEach(pintaEstrato);
@@ -158,7 +178,7 @@
     if (!sol || !c1Terra) return;
     const r = c1Terra.getBoundingClientRect(), v = vistaTerra.getBoundingClientRect();
     sol.style.left = `${r.left - v.left + r.width * .503}px`;
-    sol.style.top = `${r.top - v.top + r.height * .343}px`;
+    sol.style.top = `${r.top - v.top + r.height * .366}px`;
     sol.style.width = `${r.width * .2}px`;
   }
   posicionaSol();
