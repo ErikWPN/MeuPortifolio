@@ -301,8 +301,15 @@
     // rolagem com peso: segue a roda devagar (lerp baixo) e cada giro da roda / gesto do trackpad tem um teto,
     // então um "arremesso" não atravessa três mundos de uma vez
     lenis = new window.Lenis({
-      lerp: 0.06, smoothWheel: true, wheelMultiplier: 0.25, touchMultiplier: 1,
-      virtualScroll: (d) => { if (d.event.type === "wheel") d.deltaY = Math.max(-30, Math.min(30, d.deltaY)); return true; },
+      lerp: 0.06, smoothWheel: true, wheelMultiplier: 0.25,
+      // no celular o toque também passa pelo Lenis: o dedo move a página 60% do que moveria e o arremesso
+      // ao soltar é curto (expoente da inércia baixo, desacelera mais rápido)
+      syncTouch: true, touchMultiplier: 0.6, syncTouchLerp: 0.06, touchInertiaExponent: 1.25,
+      virtualScroll: (d) => {
+        const teto = d.event.type === "wheel" ? 30 : 40;
+        d.deltaY = Math.max(-teto, Math.min(teto, d.deltaY));
+        return true;
+      },
     });
     lenis.on("scroll", () => { paralaxe(); pedeHud(); });
     gsap.ticker.add((t) => lenis.raf(t * 1000));

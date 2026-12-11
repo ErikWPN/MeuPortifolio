@@ -80,7 +80,7 @@
   <div class="modal" id="modal-term" hidden>
     <div class="terminal">
       <div class="term-barra"><span class="b r" data-fecha></span><span class="b a"></span><span class="b v"></span><em id="term-titulo">bash</em></div>
-      <div class="term-corpo" id="term-corpo"></div>
+      <div class="term-corpo" id="term-corpo" data-lenis-prevent></div>
       <form class="term-linha" id="term-form" autocomplete="off">
         <label id="term-prompt" for="term-in"></label>
         <input id="term-in" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send">
