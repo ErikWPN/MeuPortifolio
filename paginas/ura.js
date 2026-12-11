@@ -5,6 +5,47 @@
   const { D, $, esc, urlSegura } = P;
   const U = D.ura || {};
 
+  /* ----- elenco: as referências espalhadas, cada uma com profundidade (v) e lugar na página (y em % da altura).
+     Com o portal fechado elas aparecem só como silhueta. */
+  const ELENCO = [
+    { id: "ichigo-mascara", lado: "d", x: 20, y: 4, w: 13, v: .35, giro: 8 },
+    { id: "ichigo-dangai", lado: "e", x: -4, y: 14, w: 34, v: .55 },
+    { id: "star-platinum", lado: "d", x: 2, y: 30, w: 30, v: .75, espirito: true },
+    { id: "jotaro", lado: "d", x: 12, y: 33, w: 17, v: .5 },
+    { id: "levi", lado: "e", x: 2, y: 47, w: 26, v: .9, giro: -12, voa: true },
+    { id: "naruto-crianca", lado: "d", x: 0, y: 60, w: 25, v: .6 },
+    { id: "naruto-hokage", lado: "e", x: 0, y: 70, w: 26, v: .45 },
+    { id: "titan", lado: "d", x: -6, y: 84, w: 42, v: .3, sobe: true },
+  ];
+  const elenco = $("#ura-elenco");
+  elenco.innerHTML = ELENCO.map((p) => `<figure class="ref ${p.lado} ${p.espirito ? "espirito" : ""} ${p.voa ? "voa" : ""} ${p.sobe ? "sobe" : ""}" data-v="${p.v}" style="--x:${p.x}%;--y:${p.y}%;--w:${p.w};--giro:${p.giro || 0}deg"><img src="arte/v7/${p.id}.webp" alt="" loading="lazy" decoding="async"></figure>`).join("");
+  const refs = [...elenco.children];
+  const fundo = [...document.querySelectorAll(".ura-fundo i")];
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let mx = 0, my = 0, pedido = false;
+  const move = () => {
+    pedido = false;
+    const H = Math.max(1, document.documentElement.scrollHeight - innerHeight), p = scrollY / H;
+    // fundo: as camadas descem devagar (a de trás quase parada) e seguem um pouco o mouse
+    fundo.forEach((f, i) => { const k = [.04, .1, .18][i]; f.style.transform = `translate3d(${(-mx * k * 60).toFixed(1)}px, ${(-p * k * 600 - my * k * 30).toFixed(1)}px, 0) scale(${1.15 + k})`; });
+    // elenco: quanto maior v, mais rápido passa (mais perto); o mouse empurra para o lado oposto
+    refs.forEach((r) => {
+      const v = +r.dataset.v, c = r.getBoundingClientRect(), meio = (c.top + c.height / 2 - innerHeight / 2) / innerHeight;
+      r.style.setProperty("--py", `${(meio * v * -120).toFixed(1)}px`);
+      r.style.setProperty("--mx", `${(-mx * v * 26).toFixed(1)}px`);
+      r.style.setProperty("--my", `${(-my * v * 16).toFixed(1)}px`);
+    });
+  };
+  const pede = () => { if (!pedido) { pedido = true; requestAnimationFrame(move); } };
+  if (!quieto) {
+    addEventListener("scroll", pede, { passive: true });
+    addEventListener("resize", pede);
+    addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; pede(); }, { passive: true });
+  }
+  move();
+  // tocar num personagem: ele dá um tranco e acende
+  refs.forEach((r) => r.addEventListener("click", () => { r.classList.remove("tranco"); void r.offsetWidth; r.classList.add("tranco"); }));
+
   if (!P.completo()) {
     $("#ura-n").textContent = `${P.achados().length}/${P.totalSegredos}`;
     $("#ura-fechado").hidden = false;

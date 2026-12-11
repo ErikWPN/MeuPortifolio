@@ -175,6 +175,8 @@
       <p><b>ALERTA</b> vazamento no laboratório do subsolo. Mantenha a calma e não morda ninguém.</p>`;
     const img = new Image();
     img.onload = () => { img.className = "guarda"; img.alt = ""; u.querySelector(".guarda")?.replaceWith(img); };
+    // aceita arte/umbrella.webp ou arte/umbrella.png (é só soltar o arquivo na pasta)
+    img.onerror = () => { if (!img.src.endsWith(".png")) img.src = "arte/umbrella.png"; };
     img.src = "arte/umbrella.webp";
     u.hidden = false;
     u.classList.remove("abre"); void u.offsetWidth; u.classList.add("abre");

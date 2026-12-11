@@ -376,5 +376,5 @@ window.PORTFOLIO = {
 
   // segredo #3 (sol da página Sobre): citação mostrada com o crédito
   // PENDENTE: cole aqui a fala completa do Gin Ichimaru que você escolheu
-  citacao: { texto: "Se você fosse uma cobra amanhã…", autor: "Gin Ichimaru, Bleach" },
+  citacao: { texto: "Se você fosse uma cobra amanhã, e começasse a devorar humanos, e com essa mesma boca que você usa para devorar os humanos, você me dissesse, \u201cEu te amo\u201d… Será que eu poderia dizer \u201cEu te amo\u201d, da mesma forma que digo hoje?", autor: "Gin Ichimaru, Bleach" },
 };

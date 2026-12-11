@@ -519,3 +519,39 @@ html {
 }
 input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 img, svg, canvas { -webkit-user-drag: none; }
+
+/* ------------------------------------------------ BARRA DE CIMA: traço inteiro embaixo da aba (ícone + nome),
+   que cresce da esquerda no hover; o kanji da aba dá um pulinho */
+.topo nav a, .topo nav a.ativo, .topo nav a[aria-current="page"] { position: relative; text-decoration: none; padding: 4px 2px 6px; }
+.topo nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; border-radius: 2px;
+  background: var(--mundo, var(--acento)); box-shadow: 0 0 10px var(--mundo, var(--acento));
+  transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.9,.2,1.2);
+}
+.topo nav a:hover::after, .topo nav a:focus-visible::after { transform: scaleX(1); }
+.topo nav a.ativo::after, .topo nav a[aria-current="page"]::after { transform: scaleX(1); }
+.topo nav a i { display: inline-block; transition: transform .35s cubic-bezier(.3,1.8,.5,1), color .2s; }
+.topo nav a:hover i { transform: translateY(-3px) rotate(-12deg) scale(1.25); color: var(--mundo, var(--acento)); }
+.topo nav a:hover { color: #fff; text-shadow: 0 0 12px var(--mundo, var(--acento)); }
+
+/* ------------------------------------------------ KANJI GIGANTE: lanterna na cor do mundo onde o mouse passa */
+.cabeca .kanji::after {
+  content: attr(data-k); position: absolute; inset: 0; pointer-events: none;
+  color: #fff; -webkit-text-stroke: 0; text-shadow: 0 0 14px var(--mundo, #fff), 0 0 40px var(--mundo, #fff), 0 0 90px var(--mundo, #fff);
+  -webkit-mask: radial-gradient(circle clamp(90px, 14vw, 190px) at var(--mx, -999px) var(--my, -999px), #000 0, #0009 40%, transparent 72%);
+          mask: radial-gradient(circle clamp(90px, 14vw, 190px) at var(--mx, -999px) var(--my, -999px), #000 0, #0009 40%, transparent 72%);
+  opacity: 0; transition: opacity .35s;
+}
+.cabeca .kanji.aceso::after { opacity: 1; }
+
+/* ------------------------------------------------ TÍTULOS VIVOS: letras sobem perto do mouse; clique = onda */
+.tit-vivo { cursor: pointer; }
+.tit-vivo .letra { display: inline-block; transition: transform .25s cubic-bezier(.3,1.6,.5,1), color .2s; will-change: transform; }
+.tit-vivo .letra.quente { color: var(--mundo, var(--acento)); }
+.tit-vivo.pula .letra { animation: letra-pula .6s cubic-bezier(.3,1.5,.5,1) calc(var(--i) * 45ms) both; }
+@keyframes letra-pula {
+  0% { transform: none; }
+  35% { transform: translateY(-.35em) rotate(-10deg) scale(1.2); color: var(--mundo, var(--acento)); }
+  70% { transform: translateY(.06em) rotate(4deg) scale(.95); }
+  100% { transform: none; }
+}

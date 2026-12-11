@@ -3,7 +3,7 @@
    preto e vermelho, papéis colados tortos
    ========================================================== */
 :root {
-  --breu: #0a0708; --osso: #f1e9dc; --sangue: #e8322b;
+  --breu: #0a0708; --osso: #f1e9dc; --sangue: #e8322b; --mundo: #e8322b;
   --acento: var(--sangue); --texto: var(--osso); --fraco: #a89c92;
 }
 body { background: var(--breu); color: var(--osso); }
@@ -75,3 +75,60 @@ body.trancado .cabeca .kanji { color: #3a2a2c; text-shadow: 10px 10px 0 #000; }
 .grade-fotos figcaption { color: #000; font-size: 12px; margin-top: 4px; }
 
 @media (max-width: 480px) { .peca:nth-child(n) { transform: none; } }
+
+/* ---------- cenário em parallax: o abismo, escurecido, fixo atrás de tudo (paginas/ura.js move as camadas) */
+.ura-fundo { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.ura-fundo i { position: absolute; inset: -6%; background: center bottom / cover no-repeat; image-rendering: pixelated; will-change: transform; }
+.ura-fundo .uf1 { background-image: url(../arte/v4/fundo-1-fundo.webp); filter: brightness(.42) saturate(.9); }
+.ura-fundo .uf2 { background-image: url(../arte/v4/fundo-2-meio.webp); filter: brightness(.5); }
+.ura-fundo .uf3 { background-image: url(../arte/v4/fundo-3-frente.webp); filter: brightness(.55); }
+.ura-fundo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 35%, transparent 0, #0a0708aa 70%), linear-gradient(#0a070855, #0a0708cc); }
+
+/* ---------- logo do Bleach colado acima do título, torto como os papéis */
+.ura-logo { width: min(360px, 70%); height: auto; margin-bottom: 4px; transform: rotate(-3deg); filter: drop-shadow(4px 4px 0 #000) drop-shadow(0 0 18px #e8322b66); position: relative; z-index: 1; }
+
+/* ---------- elenco: as referências espalhadas em profundidades diferentes */
+.ura-elenco { position: absolute; inset: 0; overflow: clip; pointer-events: none; z-index: 0; }
+.cabeca > *:not(.kanji), .secao, .colagem .peca { position: relative; z-index: 1; }
+.ref {
+  position: absolute; top: var(--y); width: clamp(110px, calc(var(--w) * 1vw), calc(var(--w) * 9px)); margin: 0;
+  transform: translate3d(var(--mx, 0), calc(var(--py, 0) + var(--my, 0)), 0) rotate(var(--giro, 0deg));
+  will-change: transform;
+}
+.ref.e { left: var(--x); } .ref.d { right: var(--x); }
+.ref img {
+  display: block; width: 100%; height: auto; pointer-events: auto; cursor: pointer;
+  filter: drop-shadow(5px 5px 0 #000) drop-shadow(0 0 22px #e8322b40);
+  transition: filter .3s, transform .4s cubic-bezier(.3,1.6,.5,1);
+}
+.ref img:hover { filter: drop-shadow(5px 5px 0 #000) drop-shadow(0 0 30px #e8322bcc); transform: scale(1.04) rotate(-1deg); }
+.ref.tranco img { animation: ref-tranco .55s cubic-bezier(.3,1.6,.5,1); }
+@keyframes ref-tranco { 0% { transform: none; } 30% { transform: scale(1.1) rotate(-4deg); filter: drop-shadow(5px 5px 0 #000) drop-shadow(0 0 40px #fff); } 100% { transform: none; } }
+/* stand: espírito atrás do dono, translúcido e flutuando */
+.ref.espirito img { opacity: .7; mix-blend-mode: screen; filter: drop-shadow(0 0 26px #8a5cff) drop-shadow(0 0 60px #34e1ff55); animation: ura-flutua 4.5s ease-in-out infinite; }
+/* voando: linhas de velocidade atrás */
+.ref.voa::before {
+  content: ""; position: absolute; inset: 20% 30% 25% -30%; z-index: -1; transform: rotate(-12deg);
+  background: repeating-linear-gradient(180deg, transparent 0 9px, #f1e9dc55 9px 11px, transparent 11px 26px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 60%, transparent); mask: linear-gradient(90deg, transparent, #000 60%, transparent);
+}
+.ref.voa img { animation: ura-flutua 3s ease-in-out infinite; }
+/* titã: sai de baixo, cortado pela borda */
+.ref.sobe { top: auto; bottom: -2%; }
+.ref.sobe img { -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+@keyframes ura-flutua { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+
+/* portal fechado: só as silhuetas, com contorno vermelho */
+body.trancado .ref img { filter: brightness(0) drop-shadow(0 0 1px #e8322b) drop-shadow(0 0 16px #e8322b66); opacity: .45; mix-blend-mode: normal; }
+body.trancado .ura-logo { filter: brightness(0) drop-shadow(0 0 1px #e8322b); opacity: .6; }
+
+@media (max-width: 760px) {
+  .ref { width: clamp(90px, calc(var(--w) * 1.5vw), 46vw); }
+  .ref img { opacity: .8; }
+  .ref.voa::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ref img, .ref.espirito img, .ref.voa img { animation: none; } }
+/* espaço no fim para o titã subir sozinho, e silhuetas mais visíveis com o portal fechado */
+#ura { padding-bottom: clamp(220px, 42svh, 460px); }
+body.trancado main { min-height: 140svh; }
+body.trancado .ref img { opacity: .75; filter: brightness(0) drop-shadow(0 0 1.5px #e8322b) drop-shadow(0 0 22px #e8322b99); }

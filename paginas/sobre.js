@@ -39,7 +39,23 @@
     const caixa = document.createElement("figure");
     caixa.className = "citacao-enso";
     caixa.innerHTML = `<blockquote>${esc(c.texto || "")}</blockquote><figcaption>${esc(c.autor || "")}</figcaption>`;
-    setTimeout(() => { sol.closest(".cabeca").after(caixa); P.achou("enso"); }, 900);
+    // a citação fica dentro da cena, logo abaixo do sol (antes ia para depois da cena e era cortada)
+    const vista = sol.closest(".vista") || sol.parentElement;
+    const poe = () => {
+      const s = sol.getBoundingClientRect(), v = vista.getBoundingClientRect();
+      // com espaço à direita do sol, fica ao lado dele (não cobre o título); senão, logo abaixo
+      const lado = v.right - s.right > 330;
+      caixa.classList.toggle("ao-lado", lado);
+      if (lado) {
+        caixa.style.setProperty("--cx", `${s.right - v.left + 14}px`);
+        caixa.style.setProperty("--cy", `${Math.max(70, s.top - v.top + s.height / 2 - caixa.offsetHeight / 2)}px`);
+      } else {
+        const meia = Math.min(220, (v.width - 32) / 2), cx = Math.min(v.width - 16 - meia, Math.max(16 + meia, s.left - v.left + s.width / 2));
+        caixa.style.setProperty("--cx", `${cx}px`);
+        caixa.style.setProperty("--cy", `${Math.min(v.height - caixa.offsetHeight - 20, s.bottom - v.top + 12)}px`);
+      }
+    };
+    setTimeout(() => { vista.appendChild(caixa); poe(); addEventListener("resize", poe); P.achou("enso"); }, 900);
   });
   sol.addEventListener("animationend", (e) => { if (/^enso-(apaga|some)$/.test(e.animationName)) sol.classList.remove("enso"); });
 })();

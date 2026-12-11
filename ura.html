@@ -26,9 +26,15 @@
     </nav>
   </header>
 
+  <!-- cenário fixo atrás de tudo: o abismo em 3 camadas, andando com a rolagem e o mouse -->
+  <div class="ura-fundo" aria-hidden="true"><i class="uf1"></i><i class="uf2"></i><i class="uf3"></i></div>
+
   <main>
+    <!-- referências espalhadas pela página, cada uma numa profundidade (paginas/ura.js) -->
+    <div class="ura-elenco" id="ura-elenco" aria-hidden="true"></div>
     <header class="cabeca">
       <span class="kanji" aria-hidden="true">裏</span>
+      <img class="ura-logo" src="arte/v7/bleach.webp" width="640" height="140" alt="" aria-hidden="true">
       <h1>lado B</h1>
       <p id="ura-sub">O que eu assisto, ouço e o que me inspira.</p>
     </header>
@@ -45,5 +51,6 @@
   <script src="img/wpn.js"></script>
   <script src="comum.js"></script>
   <script src="paginas/ura.js"></script>
+  <script src="interacoes.js"></script>
 </body>
 </html>

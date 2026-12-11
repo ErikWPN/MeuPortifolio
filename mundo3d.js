@@ -79,6 +79,8 @@ function inicia(THREE) {
     atores.push({ el, fx, fy, tam, g, ctl: montar(g) });
   };
   const estreito = () => innerWidth < 760;
+  // cliques seguidos: devolve true quando bate n cliques em até janela segundos
+  const rajada = (n, janela) => { let ts = []; return () => { const ag = performance.now(); ts = ts.filter((t) => ag - t < janela * 1000); ts.push(ag); if (ts.length >= n) { ts = []; return true; } return false; }; };
   const aproxima = (a, b, k) => a + (b - a) * k;
   const { Vector3, TorusGeometry } = THREE;
   // os objetos dos mundos ficam no canto de baixo, sob o kanji (que ocupa o alto da direita)
@@ -148,7 +150,10 @@ function inicia(THREE) {
       const c = malha(geo, toon(cores[i % 4], { emissive: cores[i % 4], emissiveIntensity: .15, transparent: true, opacity: .92 }), 1.1);
       c.scale.set(s * .8, s * 2.1, s * .8); c.position.set(x, y + s * .5, z); c.rotation.z = r; aglo.add(c);
       const fora = new Vector3(x, .35, z); if (fora.lengthSq() < .2) fora.set(0, 1, 0); fora.normalize();
-      return { c, base: c.position.clone(), esc: c.scale.clone(), fora, cor: new Color(cores[i % 4]), d: Math.hypot(x, z) };
+      // para a explosão: cada cristal voa numa direção, girando, e depois volta pro lugar
+      const voo = new Vector3((Math.random() - .5) * 2, .4 + Math.random() * 1.4, (Math.random() - .5) * 2).normalize().multiplyScalar(1.3 + Math.random() * 1.2);
+      const giro = new Vector3((Math.random() - .5) * 9, (Math.random() - .5) * 9, (Math.random() - .5) * 9);
+      return { c, base: c.position.clone(), esc: c.scale.clone(), rot: c.rotation.clone(), fora, voo, giro, cor: new Color(cores[i % 4]), d: Math.hypot(x, z) };
     });
     const branco = new Color(0xffffff);
     const base = malha(new CylinderGeometry(.75, .9, .22, 7), toon(0x1a2238)); base.position.y = -.48; aglo.add(base);
@@ -161,12 +166,23 @@ function inicia(THREE) {
       g.add(o); orbes.push(o);
     }
     const poeira = pontos(60, 0x9fe8ff, 4, [4, 3, 2]); g.add(poeira);
-    let sobre = 0, alvoSobre = 0, onda = -1;
+    let sobre = 0, alvoSobre = 0, onda = -1, estouro = -1;
     const ponto = new Vector3(), alvoPonto = new Vector3();
+    const muitos = rajada(6, 2.5);
+    // estilhaços de luz que saem na explosão
+    const faiscas = pontos(90, 0xd8f6ff, 9, [.1, .1, .1]); faiscas.material.opacity = 0; g.add(faiscas);
+    const fp = faiscas.geometry.attributes.position, fv = new Float32Array(fp.count * 3);
     return {
       toques: [...cristais.map((x) => x.c), base], cursor: "mira3d",
       sobre(sim, pt) { alvoSobre = sim ? 1 : 0; if (sim) alvoPonto.copy(pt); },
-      clique() { onda = 0; },
+      clique() {
+        if (estouro >= 0) return;
+        onda = 0;
+        if (muitos()) {                                   // muitos cliques seguidos: o aglomerado explode
+          estouro = 0; onda = -1;
+          for (let i = 0; i < fp.count; i++) { fp.setXYZ(i, 0, 0, 0); const a = Math.random() * Math.PI * 2, b = Math.random() * 2 - 1, f = 1.5 + Math.random() * 2.5, s = Math.sqrt(1 - b * b); fv.set([Math.cos(a) * s * f, b * f + .6, Math.sin(a) * s * f], i * 3); }
+        }
+      },
       anima(p, t, dt) {
         sobre = aproxima(sobre, alvoSobre, .08);
         ponto.lerp(alvoPonto, .15);
@@ -174,13 +190,30 @@ function inicia(THREE) {
         aglo.rotation.y = t * .35 + p * 3.2;
         aglo.position.y = Math.sin(t * .9) * .06 + (1 - suave(0, .4, p)) * -.6;
         aglo.scale.setScalar(.6 + .4 * suave(.05, .4, p));
+        // explosão: sai rápido (0 a .45 s), flutua girando, e se reconstrói (1.6 a 2.9 s)
+        let k = 0, volta = 0;
+        if (estouro >= 0) {
+          estouro += dt;
+          k = estouro < .45 ? 1 - Math.pow(1 - estouro / .45, 3) : 1;
+          volta = suave(1.6, 2.9, estouro); k *= 1 - volta;
+          if (estouro > 3) { estouro = -1; onda = 0; }
+          faiscas.material.opacity = Math.max(0, 1 - estouro / 1.4);
+          for (let i = 0; i < fp.count; i++) { fp.setXYZ(i, fp.getX(i) + fv[i * 3] * dt, fp.getY(i) + fv[i * 3 + 1] * dt, fp.getZ(i) + fv[i * 3 + 2] * dt); fv[i * 3 + 1] -= dt * 2.2; }
+          fp.needsUpdate = true;
+        }
         for (const x of cristais) {
           const w = onda >= 0 ? Math.max(0, 1 - Math.abs(onda * 2.4 - x.d * 1.6) * 1.8) : 0;   // a onda sai do centro
           x.c.position.copy(x.base).addScaledVector(x.fora, sobre * .22 + w * .12);
           x.c.scale.copy(x.esc).multiplyScalar(1 + w * .3);
           x.c.material.color.copy(x.cor).lerp(branco, w * .7);
-          x.c.material.emissiveIntensity = .15 + sobre * .45 + w * 1.2;
+          x.c.material.emissiveIntensity = .15 + sobre * .45 + w * 1.2 + k * 1.5;
+          if (k > 0) {
+            x.c.position.addScaledVector(x.voo, k);
+            x.c.rotation.set(x.rot.x + x.giro.x * k * (estouro < 1.6 ? estouro : 1.6) * .3, x.rot.y + x.giro.y * k * .5, x.rot.z + x.giro.z * k * .3);
+            x.c.material.color.lerp(branco, k * .35);
+          } else x.c.rotation.copy(x.rot);
         }
+        if (estouro >= 0) base.scale.setScalar(1 + Math.sin(Math.min(1, estouro / .3) * Math.PI) * .15);
         const r = onda >= 0 ? onda / 1.6 : 1;
         anel.scale.setScalar(.4 + r * 2.4); anel.material.opacity = onda >= 0 ? (1 - r) * .9 : 0;
         orbes.forEach((o, i) => {
@@ -214,16 +247,71 @@ function inicia(THREE) {
     const reflexo = new Mesh(new PlaneGeometry(.07, 1.5), new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .35, depthWrite: false })); reflexo.position.set(-.3, 0, .46); tubo.add(reflexo);
     const bolhas = [];
     for (let i = 0; i < 16; i++) { const b = new Mesh(new SphereGeometry(.035, 8, 6), new MeshBasicMaterial({ color: 0xeaffd0, transparent: true, opacity: .8 })); b.userData = { x: (Math.random() - .5) * .6, z: (Math.random() - .5) * .6, v: .25 + Math.random() * .4, f: Math.random() * 2, y: Math.random() }; tubo.add(b); bolhas.push(b); }
-    let sobre = 0, alvoSobre = 0, mx = 0, my = 0, pancada = -1, susto = 0, rodopio = 0;
+    let sobre = 0, alvoSobre = 0, mx = 0, my = 0, pancada = -1, susto = 0, rodopio = 0, quebrado = -1;
+    const muitos = rajada(7, 3);
+    // depois de quebrar: cacos de vidro voam e ficam no chão em volta, e o líquido vira uma poça
+    const CHAO = -1.1;
+    const matCaco = new MeshBasicMaterial({ color: 0xeafff2, transparent: true, opacity: .85, side: THREE.DoubleSide, depthWrite: false });
+    const cacos = [];
+    for (let i = 0; i < 26; i++) {
+      const t = new BufferGeometry(), s = .1 + Math.random() * .14;
+      t.setAttribute("position", new Float32BufferAttribute([0, s, 0, -s * .7, -s * .5, 0, s * (.4 + Math.random() * .5), -s * .6, 0], 3));
+      const m = new Mesh(t, matCaco); m.visible = false; g.add(m); cacos.push({ m, v: new Vector3(), w: new Vector3(), parado: false });
+    }
+    const poca = new Mesh(new CylinderGeometry(1, 1, .02, 28), toon(0x2f9a14, { emissive: 0x2aff00, emissiveIntensity: .45, transparent: true, opacity: .75 }));
+    poca.position.y = CHAO; poca.scale.set(.01, 1, .01); poca.visible = false; g.add(poca);
+    // o que sobra do vidro: pontas quebradas presas na base, em volta
+    const pontas = new Group(); pontas.visible = false; tubo.add(pontas);
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2, h = .12 + Math.random() * .38, w = .1 + Math.random() * .12;
+      const t = new BufferGeometry(); t.setAttribute("position", new Float32BufferAttribute([-w / 2, 0, 0, w / 2, 0, 0, (Math.random() - .5) * w, h, 0], 3));
+      const m = new Mesh(t, matCaco); m.position.set(Math.cos(a) * .5, -.81, Math.sin(a) * .5); m.rotation.y = -a + Math.PI / 2; pontas.add(m);
+    }
+    const respingo = pontos(70, 0x7dff3a, 10, [.1, .1, .1]); respingo.material.opacity = 0; g.add(respingo);
+    const rp = respingo.geometry.attributes.position, rv = new Float32Array(rp.count * 3);
+    const quebra = () => {
+      quebrado = 0; vidro.visible = reflexo.visible = liquido.visible = false; bolhas.forEach((b) => (b.visible = false));
+      cacos.forEach((c, i) => {
+        const a = (i / cacos.length) * Math.PI * 2 + Math.random() * .3, y = -.7 + Math.random() * 1.5;
+        c.m.position.set(Math.cos(a) * .5, y, Math.sin(a) * .5); c.m.visible = true; c.parado = false;
+        c.v.set(Math.cos(a) * (1 + Math.random() * 1.6), 1 + Math.random() * 1.8, Math.sin(a) * (1 + Math.random() * 1.6));
+        c.w.set(Math.random() * 12 - 6, Math.random() * 12 - 6, Math.random() * 12 - 6);
+      });
+      for (let i = 0; i < rp.count; i++) { rp.setXYZ(i, (Math.random() - .5) * .6, -.4 + Math.random() * .6, (Math.random() - .5) * .6); const a = Math.random() * Math.PI * 2, f = .8 + Math.random() * 2; rv.set([Math.cos(a) * f, 1 + Math.random() * 2, Math.sin(a) * f], i * 3); }
+      poca.visible = true; pontas.visible = true;
+    };
     return {
       toques: [vidro, tampa, fundo, liquido], cursor: "mira3d",
       sobre(sim, pt) { alvoSobre = sim ? 1 : 0; if (sim) { mx = Math.max(-1, Math.min(1, pt.x)); my = Math.max(-1, Math.min(1, pt.y)); } },
-      clique() { pancada = 0; susto = 1; },
+      clique() {
+        if (quebrado >= 0) { susto = 1; return; }          // já quebrado: só o bicho se assusta
+        pancada = 0; susto = 1;
+        if (muitos()) quebra();
+      },
       anima(p, t, dt) {
         sobre = aproxima(sobre, alvoSobre, .1);
         let amp = 0;
         if (pancada >= 0) { pancada += dt; amp = Math.max(0, 1 - pancada / 1.3); if (pancada > 1.3) pancada = -1; }
         susto = Math.max(0, susto - dt * .5);
+        if (quebrado >= 0) {
+          quebrado += dt;
+          for (const c of cacos) {
+            if (c.parado) continue;
+            c.v.y -= 9 * dt; c.m.position.addScaledVector(c.v, dt);
+            c.m.rotation.x += c.w.x * dt; c.m.rotation.y += c.w.y * dt; c.m.rotation.z += c.w.z * dt;
+            if (c.m.position.y <= CHAO + .02) {                   // bateu no chão: quica uma vez e deita
+              c.m.position.y = CHAO + .02;
+              if (c.v.y < -1.2) { c.v.y *= -.25; c.v.x *= .4; c.v.z *= .4; }
+              else { c.parado = true; c.m.rotation.set(-1 + (Math.random() - .5) * .5, Math.random() * 6, Math.random() * 6); }   // meio deitado: a câmera vê o brilho
+            }
+          }
+          const ab = suave(0, 1.2, quebrado); poca.scale.set(.05 + ab * 1.35, 1, .05 + ab * 1.05);
+          respingo.material.opacity = Math.max(0, 1 - quebrado / 1.1);
+          for (let i = 0; i < rp.count; i++) { rp.setXYZ(i, rp.getX(i) + rv[i * 3] * dt, rp.getY(i) + rv[i * 3 + 1] * dt, rp.getZ(i) + rv[i * 3 + 2] * dt); rv[i * 3 + 1] -= 7 * dt; }
+          rp.needsUpdate = true;
+          // o bicho cai no fundo e fica se mexendo devagar na poça
+          bicho.position.y = aproxima(bicho.position.y, -.78, .08);
+        }
         const nivel = .08 + .92 * suave(.12, .62, p), alto = 1.7 * nivel;
         const balanco = Math.sin((pancada < 0 ? 0 : pancada) * 18) * .14 * amp;
         liquido.scale.set(1 + balanco, alto, 1 - balanco); liquido.position.y = -.85 + alto / 2;
@@ -233,7 +321,7 @@ function inicia(THREE) {
         rodopio += susto * 14 * dt;                                   // o susto faz o espécime rodopiar
         bicho.rotation.set(t * .5, t * .7 + rodopio, 0);
         bicho.position.x = aproxima(bicho.position.x, mx * .18 * sobre, .06);
-        bicho.position.y = aproxima(bicho.position.y, Math.sin(t) * .08 + my * .25 * sobre, .06);
+        if (quebrado < 0) bicho.position.y = aproxima(bicho.position.y, Math.sin(t) * .08 + my * .25 * sobre, .06);
         bicho.scale.setScalar((.5 + .5 * suave(.3, .7, p)) * (1 + susto * .15));
         matBicho.emissiveIntensity = susto * 1.4;
         vidro.material.opacity = .1 + amp * .22;

@@ -170,7 +170,7 @@ body.carregando .prof { opacity: 0; pointer-events: none; }
 .prof-trilho i { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: linear-gradient(#9b5cff, #6fd3ff, #7dff3a, #ff5a1f); border-radius: 2px; }
 
 /* topo: o link do mundo atual fica marcado */
-.topo nav a.ativo { opacity: 1; text-decoration: underline 3px var(--acento); text-underline-offset: 6px; }
+.topo nav a.ativo { opacity: 1; }
 
 /* celular, tablet em pé e celular deitado: o medidor vira um selo pequeno no canto de baixo
    (a barra alta cobria o começo do cartão do nome) */
@@ -334,3 +334,49 @@ body.descida .disco i { display: none; }
 body.descida .disco.girando { animation: none; }
 body.descida .disco.girando .disco-vinil { animation: gira-disco 2.4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { body.descida .disco.girando .disco-vinil { animation: none; } }
+
+/* ------------------------------------------------ CITAÇÃO DO SOL: aparece inteira logo abaixo do sol, dentro da cena */
+#terra .vista .citacao-enso {
+  position: absolute; z-index: 4; margin: 0; width: min(440px, calc(100% - 32px));
+  left: var(--cx, 50%); top: var(--cy, 40%); transform: translateX(-50%);
+  box-shadow: 5px 5px 0 var(--sumi), 0 10px 30px #0006;
+}
+#terra .vista .citacao-enso blockquote { font-size: clamp(14px, 1.6vw, 17px); }
+#terra .vista .citacao-enso.ao-lado { transform: none; width: min(380px, calc(100% - 32px)); }
+
+/* ------------------------------------------------ RODAPÉ: fim da descida, de volta à rua do início
+   (o mesmo cenário da entrada, com as 3 camadas em parallax e o cartaz lambe-lambe com os contatos) */
+body.descida .rodape {
+  position: relative; isolation: isolate; overflow: hidden; color: #e9dcff;
+  padding-top: clamp(120px, 18svh, 200px); min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+}
+body.descida .rodape::before {
+  content: ""; position: absolute; inset: 0; z-index: -2; image-rendering: pixelated;
+  background:
+    linear-gradient(#0d0608 0, #0d060800 26%, #0a061200 60%, #0a0612d9 100%),
+    url(arte/v4/superficie-3-frente.webp) center calc(100% + 60px - var(--p, 0) * 60px) / max(100%, 150svh) auto no-repeat,
+    url(arte/v4/superficie-2-meio.webp) center calc(100% + 140px - var(--p, 0) * 140px) / max(100%, 170svh) auto no-repeat,
+    url(arte/v4/superficie-1-fundo.webp) center calc(30% + var(--p, 0) * 30%) / cover no-repeat,
+    #12061f;
+}
+body.descida .rodape::after {        /* véu para o texto ler bem sobre a rua */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, #0a061299 0, #0a061240 60%, transparent 80%);
+}
+body.descida .rodape .chamada {
+  font: 400 clamp(44px, 8vw, 92px)/1 var(--grafite); color: var(--papel);
+  -webkit-text-stroke: 2px #000; paint-order: stroke; text-shadow: 5px 5px 0 var(--violeta), 0 0 30px #9b5cff88;
+  transform: rotate(-2deg); margin-bottom: 30px;
+}
+body.descida .rodape .redes {
+  position: relative; background: #f4e6ff; padding: 26px 22px 22px; border: 3px solid #000;
+  box-shadow: 8px 8px 0 var(--violeta), 0 14px 40px #000a; transform: rotate(-1deg); width: min(1000px, 100%);
+}
+body.descida .rodape .redes::before {   /* fita adesiva, igual ao cartaz da entrada */
+  content: ""; position: absolute; top: -13px; left: 30px; width: 80px; height: 22px; background: #ffffffc4; transform: rotate(-8deg);
+  box-shadow: 0 1px 2px #0004;
+}
+body.descida .rodape .rede { transition: transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .15s; }
+body.descida .rodape .rede:hover { transform: translate(-2px, -3px) rotate(-1.5deg); box-shadow: 6px 7px 0 #000; }
+body.descida .rodape > p:not(.chamada):not(.mini) { color: #e9dcff; text-shadow: 0 2px 6px #000; }
+@media (max-width: 620px) { body.descida .rodape .redes { transform: none; } }
