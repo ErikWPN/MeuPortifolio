@@ -85,10 +85,25 @@ html.lenis, html.lenis body { height: auto; }
   width: 120px; translate: -50% -50%; background: none; border-radius: 50%; opacity: 1;
 }
 #terra .vista .sol-sobre:focus-visible { outline: 3px dashed var(--sumi); outline-offset: 4px; }
-#terra .vista .sol-sobre.derrete:not(.enso) { animation: none; }
-#terra .vista .sol-sobre.enso { scale: 1.18; animation: terra-pincela 1.1s cubic-bezier(.3,.7,.2,1) forwards; }
-@keyframes terra-pincela { from { opacity: 0; rotate: -40deg; } to { opacity: .9; } }
-@media (prefers-reduced-motion: reduce) { #terra .vista .sol-sobre.enso { animation: none; opacity: .9; } }
+#terra .vista .sol-sobre.derrete { animation: none; border: 0; cursor: pointer; }
+/* o ensō é uma pincelada de verdade (arte/v5/enso.webp). A máscara cônica mostra só o trecho entre
+   --rabo e --ponta: a ponta anda no sentido do pincel (começa grosso às 3h, sentido horário) e,
+   depois de uns segundos, o rabo vai atrás pelo mesmo caminho e a tinta some */
+@property --ponta { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --rabo { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+#terra .vista .sol-sobre.enso {
+  scale: 1.3; border: 0; cursor: default;
+  background: url(arte/v5/enso.webp) center / contain no-repeat;
+  --m: conic-gradient(from 100deg, transparent 0 var(--rabo), #000 var(--rabo) var(--ponta), transparent var(--ponta));
+  -webkit-mask: var(--m); mask: var(--m);
+  animation: enso-pinta 1.3s cubic-bezier(.45,.05,.3,1) forwards, enso-apaga 2.4s cubic-bezier(.6,0,.4,1) 5s forwards;
+}
+@keyframes enso-pinta { from { --ponta: 0deg; } to { --ponta: 362deg; } }
+@keyframes enso-apaga { from { --rabo: 0deg; --ponta: 362deg; } to { --rabo: 362deg; --ponta: 362deg; } }
+@media (prefers-reduced-motion: reduce) {
+  #terra .vista .sol-sobre.enso { animation: enso-some 1s linear 5s forwards; --ponta: 362deg; }
+  @keyframes enso-some { to { opacity: 0; } }
+}
 #terra .citacao-enso { margin-top: 18px; }
 
 /* cavernas: chamas e borboletas por cima da cena */

@@ -27,19 +27,19 @@
     </li>`
   ).join("");
 
-  /* ----- segredo #3: o sol pintado ganha um ensō de pincel + a citação escolhida */
+  /* ----- segredo #3: um pincel pinta o ensō em volta do sol e depois ele some pelo mesmo rastro
+     (a animação é só CSS); a citação aparece na primeira vez, e dá para pintar de novo quando sumir */
   const sol = $("#sol-sobre");
   sol.addEventListener("click", () => {
+    if (sol.classList.contains("enso")) return;                    // ainda pintando ou sumindo
+    sol.classList.add("enso");
     if (sol.classList.contains("derrete")) return;
     sol.classList.add("derrete");
     const c = D.citacao || {};
     const caixa = document.createElement("figure");
     caixa.className = "citacao-enso";
     caixa.innerHTML = `<blockquote>${esc(c.texto || "")}</blockquote><figcaption>${esc(c.autor || "")}</figcaption>`;
-    setTimeout(() => {
-      sol.classList.add("enso");
-      sol.closest(".cabeca").after(caixa);
-      P.achou("enso");
-    }, 120);
+    setTimeout(() => { sol.closest(".cabeca").after(caixa); P.achou("enso"); }, 900);
   });
+  sol.addEventListener("animationend", (e) => { if (/^enso-(apaga|some)$/.test(e.animationName)) sol.classList.remove("enso"); });
 })();
