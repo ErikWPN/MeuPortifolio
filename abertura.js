@@ -109,8 +109,6 @@
     tl = gsap.timeline();
     // 1) a lua aparece já de perto, respirando devagar
     tl.to(camadas, { opacity: 1, duration: .35, ease: "power1.out" }, 0);
-    tl.to(camadas, { ...zoom(s * 1.06), duration: 2, ease: "sine.inOut" }, 0);
-    tl.to(nome, { ...noNome(s * 1.06), duration: 2, ease: "sine.inOut" }, 0);
     // 2) エリック a pincel, traço a traço (com uma pausinha entre as letras)
     let t = .3;
     TRACOS.forEach((letra) => {
@@ -118,7 +116,10 @@
       t += .06;
     });
     // 3) o zoom volta com tudo, o nome passa pela câmera
-    const volta = Math.max(t + .35, 2);
+    // pausa dramática: o nome pronto, tudo quase parado por 2 s, e só então o zoom volta
+    const volta = t + 2;
+    tl.to(camadas, { ...zoom(s * 1.08), duration: volta, ease: "power1.out" }, 0);
+    tl.to(nome, { ...noNome(s * 1.08), duration: volta, ease: "power1.out" }, 0);
     tl.to(camadas, { x: 0, y: 0, scale: 1, duration: .35, ease: "expo.in" }, volta);
     tl.to(nome, { scale: 3.2, opacity: 0, duration: .35, ease: "expo.in" }, volta);
     // clarão: no pico a cena do início já está montada embaixo dele
