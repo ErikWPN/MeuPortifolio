@@ -221,3 +221,6 @@ html.arrasta3d, html.arrasta3d * { cursor: grabbing !important; user-select: non
   .adesivo.dir { left: auto; right: -26px; }
 }
 @media (prefers-reduced-motion: reduce) { .adesivo { animation: none; } }
+
+/* partículas do ambiente (particulas.js): por cima de tudo, mas nunca recebem toque */
+#particulas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; image-rendering: pixelated; }
