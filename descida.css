@@ -216,7 +216,7 @@ html.arrasta3d, html.arrasta3d * { cursor: grabbing !important; user-select: non
 .a-perk2       { --w: 96px; --r: 7deg; top: 42%; animation-delay: -2s; }
 .a-perk3       { --w: 96px; --r: -4deg; bottom: 90px; animation-delay: -4s; }
 .a-kratos      { --w: 150px; --r: 0deg; top: 140px; }
-.a-kratos-velho { --w: 140px; --r: 0deg; top: 45%; animation-delay: -3s; }
+.a-kratos-velho { --w: 140px; --r: 0deg; top: 72%; animation-delay: -3s; }
 @media (max-width: 1239px) {
   .adesivo { --w: 92px !important; opacity: .55; }
   .adesivo.esq { left: -26px; }
