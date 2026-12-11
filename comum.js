@@ -28,7 +28,7 @@
     { arq: "certificados.html", id: "certificados", kanji: "証", nome: "certificados", cor: "#b3161b", ancora: "abismo" },
   ];
   // a secreta fica fora do menu, mas usa a mesma transição (vermelha e preta)
-  const URA = { arq: "ura.html", id: "ura", kanji: "裏", nome: "裏", cor: "#e8322b" };
+  const URA = { arq: "ura.html", id: "ura", kanji: "裏", nome: "multiverso", cor: "#e8322b" };
   const TODAS = [...PAGINAS, URA];
   // portal torii (desenho nosso): aparece no rodapé quando acha todos os segredos
   const TORII = `<svg viewBox="0 0 64 56" aria-hidden="true"><g fill="#e8322b" stroke="#000" stroke-width="2.4" stroke-linejoin="round"><path d="M14 16h7v38h-7zM43 16h7v38h-7z"/><path d="M7 24h50v6H7z"/><path d="M2 7Q32 1 62 7l-2 7Q32 9 4 14z"/><path d="M9 14h46v5H9z"/><path d="M29 19h6v5h-6z"/></g></svg>`;
@@ -63,7 +63,7 @@
     <p>psst… aperte <kbd>Ctrl</kbd>+<kbd>K</kbd> ou toque 5× no logo.</p>
     <div class="segredo-linha">
       <span class="selo" id="selo" title="segredos achados"><b>鬼</b><span id="selo-n">0/7</span></span>
-      <a class="torii" id="torii" href="ura.html" hidden aria-label="Entrar no lado B">${TORII}</a>
+      <a class="torii" id="torii" href="ura.html" hidden aria-label="Entrar no multiverso">${TORII}</a>
     </div>
     <p class="mini">© ${new Date().getFullYear()} ${esc(D.nome)}</p>
   </footer>

@@ -1,4 +1,4 @@
-/* 裏 lado B: só abre depois de todos os segredos (o estado fica no localStorage do comum.js) */
+/* 裏 multiverso: só abre depois de todos os segredos (o estado fica no localStorage do comum.js) */
 (() => {
   "use strict";
   const P = window.P;

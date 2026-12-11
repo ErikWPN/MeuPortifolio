@@ -9,7 +9,7 @@
   "use strict";
   const body = document.body, raiz = document.documentElement;
   const menu = document.getElementById("menu9"), disco = document.getElementById("disco");
-  // na página única segue o mundo atual; no lado B (裏) fica fixo no abismo, que é o cenário de lá
+  // na página única segue o mundo atual; no multiverso (裏) fica fixo no abismo, que é o cenário de lá
   const fixo = body.classList.contains("descida") ? "" : body.dataset.pagina === "ura" ? "abismo" : null;
   if (fixo === null || !menu) return;
   body.classList.add("pixelmenu");
