@@ -229,3 +229,8 @@ html.arrasta3d, html.arrasta3d * { cursor: grabbing !important; user-select: non
 
 /* sem o arco azul em volta do crachá (fica no HTML só porque a abertura ainda anima ele) */
 #superficie .arco { display: none; }
+
+/* início: a máscara oni fica embaixo do crachá (por trás dele) e エリック do lado direito do crachá */
+#superficie .hero-dir .sol-oni { right: auto; left: 50%; top: 58%; width: min(230px, 60%); margin-left: calc(min(230px, 60%) / -2); z-index: 0; }
+#superficie .hero-dir .cracha2d, #superficie .hero-dir .cracha3d { z-index: 1; }
+#superficie .hero-dir .lateral { right: auto; left: calc(50% + 118px); top: 40px; z-index: 1; }
