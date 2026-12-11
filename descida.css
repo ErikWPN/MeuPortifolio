@@ -159,8 +159,9 @@ body.carregando .prof { opacity: 0; pointer-events: none; }
 /* topo: o link do mundo atual fica marcado */
 .topo nav a.ativo { opacity: 1; text-decoration: underline 3px var(--acento); text-underline-offset: 6px; }
 
-@media (max-width: 760px) {
-  /* no celular o medidor vira um selo pequeno no canto de baixo */
+/* celular, tablet em pé e celular deitado: o medidor vira um selo pequeno no canto de baixo
+   (a barra alta cobria o começo do cartão do nome) */
+@media (max-width: 1023px), (max-height: 560px) {
   .prof { top: auto; bottom: calc(18px + env(safe-area-inset-bottom)); translate: none; padding: 6px 8px; grid-auto-flow: column; gap: 6px; }
   .prof ol { display: flex; gap: 0; }
   .prof li { display: none; }
@@ -215,8 +216,6 @@ html.arrasta3d, html.arrasta3d * { cursor: grabbing !important; user-select: non
 .a-perk1       { --w: 96px; --r: -8deg; top: 70px; }
 .a-perk2       { --w: 96px; --r: 7deg; top: 42%; animation-delay: -2s; }
 .a-perk3       { --w: 96px; --r: -4deg; bottom: 90px; animation-delay: -4s; }
-.a-kratos      { --w: 150px; --r: 0deg; top: 140px; }
-.a-kratos-velho { --w: 140px; --r: 0deg; top: 72%; animation-delay: -3s; }
 @media (max-width: 1239px) {
   .adesivo { --w: 92px !important; opacity: .55; }
   .adesivo.esq { left: -26px; }
@@ -232,5 +231,52 @@ html.arrasta3d, html.arrasta3d * { cursor: grabbing !important; user-select: non
 #superficie .hero-dir .sol-oni { right: auto; left: 50%; top: 366px; width: min(230px, 60%); margin-left: calc(min(230px, 60%) / -2); z-index: 0; }
 #superficie .hero-dir .cracha2d, #superficie .hero-dir .cracha3d { z-index: 1; }
 #superficie .hero-dir .lateral { right: auto; left: calc(50% + 118px); top: 40px; z-index: 1; }
-/* no celular não sobra espaço entre o crachá e o cartão de texto: a máscara fica pequena ao lado do crachá */
-@media (max-width: 820px) { #superficie .hero-dir .sol-oni { left: auto; right: 8px; top: 190px; width: 84px; margin-left: 0; } }
+/* no celular/tablet não sobra espaço entre o crachá e o cartão de texto: a máscara fica pequena colada ao lado
+   direito do crachá (medido a partir do meio, então acompanha o crachá em qualquer largura) */
+@media (max-width: 820px) { #superficie .hero-dir .sol-oni { right: auto; left: calc(50% + 84px); top: 190px; width: clamp(64px, 20vw, 100px); margin-left: 0; } }
+
+/* fim do abismo: os dois Kratos em pé, um de cada lado, numa faixa sem nada na frente */
+.kratos-palco { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; width: min(760px, 100% - 32px); margin: 8px auto 0; pointer-events: none; }
+.kratos-palco img { display: block; height: clamp(190px, 34svh, 320px); width: auto; filter: drop-shadow(0 10px 14px #000c) drop-shadow(0 0 22px #ff3b1f40); }
+.kratos-palco .k-novo { transform: scaleX(-1); }
+
+/* menu de 9 pontos e toca-discos na cor do mundo onde a pessoa está (body[data-bioma] vem do descida.js) */
+body.descida { --mundo: #9b5cff; --mundo-fundo: #1d1029; --mundo-tecla: #2b1a40; }
+body.descida[data-bioma="terra"]    { --mundo: #e8322b; --mundo-fundo: #261210; --mundo-tecla: #3a1c18; }
+body.descida[data-bioma="cavernas"] { --mundo: #6fd3ff; --mundo-fundo: #0c1a2c; --mundo-tecla: #15294a; }
+body.descida[data-bioma="bunker"]   { --mundo: #7dff3a; --mundo-fundo: #111a0c; --mundo-tecla: #1d2b14; }
+body.descida[data-bioma="abismo"]   { --mundo: #ff5a1f; --mundo-fundo: #200e08; --mundo-tecla: #34170d; }
+body.descida .menu9 { background: var(--mundo-fundo); box-shadow: 4px 4px 0 var(--mundo); transition: width .5s cubic-bezier(.7,0,.2,1.3), height .5s cubic-bezier(.7,0,.2,1.3), border-radius .5s, background .5s, box-shadow .5s; }
+body.descida .menu9.aberto .menu9-grade button { background: var(--mundo-tecla); }
+body.descida .menu9.aberto .menu9-grade button:hover,
+body.descida .menu9.aberto .menu9-grade button.centro { background: var(--mundo); color: #000; }
+body.descida .menu9 .dica { background: var(--mundo); }
+body.descida .disco { --acento: var(--mundo); transition: opacity .2s, transform .2s, box-shadow .5s, background .5s; }
+
+/* nada passa da largura da tela: os kanjis gigantes e as chamas cortam aqui (o corte só no body o celular
+   ignora e deixa arrastar a página para os lados) */
+main, .rodape { overflow-x: clip; }
+
+/* celular deitado (tela baixa e larga): tudo do início menor para caber na altura */
+@media (max-height: 520px) and (min-width: 600px) and (orientation: landscape) {
+  #superficie .hero { padding-top: 62px; padding-bottom: 24px; gap: 12px; }
+  #superficie .hero h1 { font-size: clamp(32px, 5vw, 46px); margin-bottom: 6px; }
+  #superficie .hero-lambe { max-width: 380px; padding: 14px 18px 12px; }
+  #superficie .hero-dir { height: 300px; }
+  #superficie .cracha2d { transform: scale(.62); top: -70px; }
+  #superficie .cracha3d { inset: -70px 0 0 0; }
+  #superficie .hero-dir .lateral { display: none; }
+  #superficie .hero-dir .sol-oni { left: calc(50% + 70px); top: 120px; width: 84px; margin-left: 0; }
+}
+
+/* celular: adesivos nas bordas cobriam o texto; somem até ter espaço dos lados */
+@media (max-width: 899px) { .adesivos { display: none; } }
+/* os três números do sobre sempre numa linha, centrados */
+@media (max-width: 680px) {
+  #terra .hankos { justify-content: center; gap: 12px; }
+  #terra .hanko { width: min(104px, calc((100% - 24px) / 3)); }
+}
+/* lápides em 2 colunas: a que sobra sozinha na última linha vai para o meio */
+@media (max-width: 480px) {
+  #abismo .pedras > .pedra:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+}

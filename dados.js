@@ -272,10 +272,10 @@ window.PORTFOLIO = {
   // Vazio = contador desligado.
   goatcounter: "",
 
-  // ===== 裏 lado B: a página secreta (ura.html), aberta depois dos 8 easter eggs
+  // ===== 裏 lado B: a página secreta (ura.html), aberta depois dos 7 easter eggs
   ura: {
     // recado seu para quem achou tudo (PENDENTE: escreva o seu)
-    recado: "Se você chegou até aqui, achou os 8 segredos. Esse é o meu lado B: o que eu assisto, ouço e o que me inspira a criar.",
+    recado: "Se você chegou até aqui, achou os 7 segredos. Esse é o meu lado B: o que eu assisto, ouço e o que me inspira a criar.",
     animes: ["Bleach", "Naruto", "Attack on Titan", "JoJo's Bizarre Adventure", "Dr. Stone", "Hunter x Hunter"],
     discos: [
       { titulo: "Utopia", artista: "Travis Scott" },

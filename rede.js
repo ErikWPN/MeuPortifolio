@@ -75,7 +75,6 @@
     const m = novaMarca(lado), g = m.g;
     g.translate(lado / 2, lado / 2); g.rotate((Math.random() - .5) * .5);
     g.font = metsu ? `${tam}px 'Yuji Syuku', serif` : `${tam}px 'Sedgwick Ave Display', cursive`;
-    if (metsu) window.P?.achou("metsu");
     g.textAlign = "center"; g.textBaseline = "middle";
     // névoa do spray em volta
     g.shadowColor = cor; g.shadowBlur = 16; g.fillStyle = cor; g.globalAlpha = .55; g.fillText(txt, 0, 0);

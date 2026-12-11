@@ -30,7 +30,7 @@
   // a secreta fica fora do menu, mas usa a mesma transição (vermelha e preta)
   const URA = { arq: "ura.html", id: "ura", kanji: "裏", nome: "裏", cor: "#e8322b" };
   const TODAS = [...PAGINAS, URA];
-  // portal torii (desenho nosso): aparece no rodapé quando acha os 8 segredos
+  // portal torii (desenho nosso): aparece no rodapé quando acha todos os segredos
   const TORII = `<svg viewBox="0 0 64 56" aria-hidden="true"><g fill="#e8322b" stroke="#000" stroke-width="2.4" stroke-linejoin="round"><path d="M14 16h7v38h-7zM43 16h7v38h-7z"/><path d="M7 24h50v6H7z"/><path d="M2 7Q32 1 62 7l-2 7Q32 9 4 14z"/><path d="M9 14h46v5H9z"/><path d="M29 19h6v5h-6z"/></g></svg>`;
   const pagina = document.body.dataset.pagina || "inicio";
   // v4 "Descida": tudo numa página só; ir a uma "página" é descer até o mundo dela
@@ -60,10 +60,9 @@
       const u = urlSegura(r.url), mostra = u.replace(/^(https?:\/\/(www\.)?|mailto:|tel:)/, "").replace(/\/$/, "");
       return `<a class="rede" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic">${esc(r.icone)}</span><span>${esc(r.nome)}<small>${esc(mostra)}</small></span></a>`;
     }).join("")}</div>
-    ${document.getElementById("fundo") ? "" : `<div class="muro-mini" id="muro-mini" aria-hidden="true"><span>muro livre: toque para pixar</span></div>`}
     <p>psst… aperte <kbd>Ctrl</kbd>+<kbd>K</kbd> ou toque 5× no logo.</p>
     <div class="segredo-linha">
-      <span class="selo" id="selo" title="segredos achados"><b>鬼</b><span id="selo-n">0/8</span></span>
+      <span class="selo" id="selo" title="segredos achados"><b>鬼</b><span id="selo-n">0/7</span></span>
       <a class="torii" id="torii" href="ura.html" hidden aria-label="Entrar no lado B">${TORII}</a>
     </div>
     <p class="mini">© ${new Date().getFullYear()} ${esc(D.nome)}</p>
@@ -136,7 +135,7 @@
   let tt;
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600); }
 
-  /* ===================================================== SEGREDOS (8 easter eggs, guardados só neste navegador) */
+  /* ===================================================== SEGREDOS (7 easter eggs, guardados só neste navegador) */
   const EGGS = [
     { id: "gogogo",   nome: "ゴゴゴ",              pista: "superfície: às vezes o melhor é ficar parado" },
     { id: "mascara",  nome: "máscara rachada",     pista: "superfície: o crachá não gosta de ficar virando" },
@@ -144,7 +143,6 @@
     { id: "chamas",   nome: "chamas azuis",        pista: "cavernas (600 m): nem toda borboleta é só enfeite" },
     { id: "rabisco",  nome: "rostinho rabiscado",  pista: "bunker (1500 m): o escudo vazio é tímido, insista" },
     { id: "runas",    nome: "anel fechado",        pista: "abismo (3000 m): as runas pedem uma ordem" },
-    { id: "metsu",    nome: "滅",                  pista: "lá no rodapé: pixe o muro até sair o kanji" },
     { id: "umbrella", nome: "guarda-chuva",        pista: "terminal: um laboratório guarda um guarda-chuva" },
   ];
   const lerAchados = () => { try { return JSON.parse(localStorage.getItem("eggs") || "[]").filter((id) => EGGS.some((e) => e.id === id)); } catch { return []; } };
@@ -163,29 +161,14 @@
     achados = [...new Set([...lerAchados(), id])];
     try { localStorage.setItem("eggs", JSON.stringify(achados)); } catch { /* modo privado: vale só nesta visita */ }
     atualizaSelo(true);
-    toast(completo() ? "8/8! o portal 裏 abriu no rodapé" : `segredo ${achados.length}/${EGGS.length}: ${egg.nome}`);
+    toast(completo() ? `${EGGS.length}/${EGGS.length}! o portal 裏 abriu no rodapé` : `segredo ${achados.length}/${EGGS.length}: ${egg.nome}`);
     conta(`egg-${id}`, "Easter egg");
     return true;
   }
   // outra aba achou algo: acompanha
   addEventListener("storage", (e) => { if (e.key === "eggs") { achados = lerAchados(); atualizaSelo(); } });
 
-  // #7 nas páginas sem muro de fundo: um muro pequeno no rodapé (1 em 6 sai 滅)
-  const TAGS = ["ERIK", "WPN", "鬼", "♛", "✦"];
-  function pixaMini(e) {
-    const muro = e.currentTarget, r = muro.getBoundingClientRect();
-    const metsu = Math.random() < 1 / 6;
-    const t = document.createElement("b");
-    t.className = "tag-mini" + (metsu ? " metsu" : "");
-    t.textContent = metsu ? "滅" : TAGS[(Math.random() * TAGS.length) | 0];
-    t.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;--g:${((Math.random() - .5) * 24).toFixed(0)}deg`;
-    muro.appendChild(t);
-    const tags = muro.querySelectorAll(".tag-mini");
-    if (tags.length > 9) tags[0].remove();
-    if (metsu) achou("metsu");
-  }
-
-  // #8 comando umbrella: guarda-chuva (imagem do Erik em arte/umbrella.webp; sem ela, um ☂ comum) + alerta de mentira
+  // #7 comando umbrella: guarda-chuva (imagem do Erik em arte/umbrella.webp; sem ela, um ☂ comum) + alerta de mentira
   function umbrella() {
     const u = $("#umbrella");
     u.innerHTML = `<span class="guarda" aria-hidden="true">☂</span>
@@ -203,7 +186,6 @@
   function fecha(m) { m.hidden = true; if (!document.querySelector(".modal:not([hidden])")) document.body.classList.remove("travado"); }
   document.querySelectorAll(".modal").forEach((m) => m.addEventListener("click", (e) => { if (e.target === m || e.target.hasAttribute("data-fecha")) fecha(m); }));
   atualizaSelo();
-  $("#muro-mini")?.addEventListener("click", pixaMini);
   $("#umbrella").addEventListener("click", () => { $("#umbrella").hidden = true; });
 
   /* ===================================================== vCARD */
@@ -487,6 +469,6 @@
   // usado pelos scripts de cada página (paginas/*.js) e pelo crachá 3D
   window.urlSite = urlSite;
   window.carregaQR = carregaQR;
-  window.P = { achou, achados: () => [...achados], completo, D, $, esc, urlSegura, dorme, toast, abre, fecha, conta, vcard, abreQR, abreTerminal, vigia, ve, poucoMovimento, veioDoNFC, urlSite, trabalho, formacao, PAGINAS, pagina, observaRevela };
+  window.P = { achou, achados: () => [...achados], completo, totalSegredos: EGGS.length, D, $, esc, urlSegura, dorme, toast, abre, fecha, conta, vcard, abreQR, abreTerminal, vigia, ve, poucoMovimento, veioDoNFC, urlSite, trabalho, formacao, PAGINAS, pagina, observaRevela };
   addEventListener("DOMContentLoaded", observaRevela);
 })();

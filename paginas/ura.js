@@ -1,4 +1,4 @@
-/* 裏 lado B: só abre depois dos 8 segredos (o estado fica no localStorage do comum.js) */
+/* 裏 lado B: só abre depois de todos os segredos (o estado fica no localStorage do comum.js) */
 (() => {
   "use strict";
   const P = window.P;
@@ -6,7 +6,7 @@
   const U = D.ura || {};
 
   if (!P.completo()) {
-    $("#ura-n").textContent = `${P.achados().length}/8`;
+    $("#ura-n").textContent = `${P.achados().length}/${P.totalSegredos}`;
     $("#ura-fechado").hidden = false;
     $("#ura-sub").textContent = "Ainda não.";
     document.body.classList.add("trancado");

@@ -5,9 +5,9 @@
   const { D, $, esc, urlSegura, trabalho } = P;
   let secreta = false;
   const cardSecreto = () => `<article class="missao secreta">
-        <p class="contexto">segredo <span class="estado">${P.achados().length}/8</span></p>
+        <p class="contexto">segredo <span class="estado">${P.achados().length}/${P.totalSegredos}</span></p>
         <h2>Missão secreta</h2>
-        <p>Achar os 8 segredos escondidos no site. Quem completa abre o portal 裏 no rodapé.</p>
+        <p>Achar os ${P.totalSegredos} segredos escondidos no site. Quem completa abre o portal 裏 no rodapé.</p>
         <ul class="reiatsu"><li>paciência</li><li>curiosidade</li></ul>
       </article>`;
 
