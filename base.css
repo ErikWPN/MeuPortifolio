@@ -509,3 +509,13 @@ body.carregando .menu9 { opacity: 0; pointer-events: none; }
 .disco.girando { opacity: 1; animation: gira-disco 2.4s linear infinite; }
 @keyframes gira-disco { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .disco.girando { animation: none; box-shadow: 0 0 0 3px var(--acento); } }
+
+/* ------------------------------------------------ SEM SELEÇÃO DE TEXTO
+   arrastar/tocar e segurar selecionava pedaços do cenário e do texto (e "quebrava" o visual);
+   só o que é para digitar continua selecionável. Imagens também não são arrastadas. */
+html {
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img, svg, canvas { -webkit-user-drag: none; }

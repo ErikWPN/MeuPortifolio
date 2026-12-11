@@ -472,3 +472,6 @@
   window.P = { achou, achados: () => [...achados], completo, totalSegredos: EGGS.length, D, $, esc, urlSegura, dorme, toast, abre, fecha, conta, vcard, abreQR, abreTerminal, vigia, ve, poucoMovimento, veioDoNFC, urlSite, trabalho, formacao, PAGINAS, pagina, observaRevela };
   addEventListener("DOMContentLoaded", observaRevela);
 })();
+
+// imagens do cenário não são arrastadas (o Firefox ignora o -webkit-user-drag)
+document.addEventListener("dragstart", (e) => { if (e.target instanceof Element && e.target.closest("img, svg, canvas")) e.preventDefault(); });
