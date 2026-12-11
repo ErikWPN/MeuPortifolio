@@ -221,11 +221,11 @@
 
 
   /* ===================================================== PARALLAX (medido a cada quadro, sem posições guardadas)
-     Cada camada desce um pouco enquanto o mundo sobe (o fundo "fica para trás"): fundo 34%, meio 16%,
-     frente 5% do quanto você já rolou dentro do mundo. Como elas só descem e a parte de baixo já fica
+     Cada camada desce um pouco enquanto o mundo sobe (o fundo "fica para trás"): fundo 22%, meio 12%,
+     frente 4% do quanto você já rolou dentro do mundo. Como elas só descem e a parte de baixo já fica
      escondida, nenhuma borda de camada aparece. Nada é calculado de antemão: a posição real de cada
      mundo na tela é lida no quadro, então rolar rápido, voltar ao topo ou a página crescer não quebra. */
-  const FATOR = { c1: .34, c2: .16, c3: .05 };
+  const FATOR = { c1: .22, c2: .12, c3: .04 };
   const cenas = biomas.map((b) => ({
     alvo: $(".vista", b) || b, topo: b.id === "superficie",
     cam: ["c1", "c2", "c3"].map((c) => [$(`.camadas .${c}`, b), FATOR[c]]).filter(([el]) => el),
@@ -239,8 +239,9 @@
       const r = c.alvo.getBoundingClientRect();
       if (r.bottom < -50 || r.top > H + 50) continue;              // fora da tela: nem mexe
       const rolou = Math.min(Math.max(-r.top, 0), r.height);        // quanto do mundo já passou pelo topo
-      // nunca desce mais do que a sobra acima do topo (offsetTop negativo): a borda de cima não aparece
-      for (const [el, f] of c.cam) el.style.transform = `translate3d(0, ${Math.min(rolou * f, Math.max(0, -el.offsetTop)).toFixed(1)}px, 0)`;
+      // nunca desce mais do que a sobra acima do topo (offsetTop negativo; o céu ainda tem o prolongamento
+      // de 80% da altura): a borda de cima não aparece
+      for (const [el, f] of c.cam) el.style.transform = `translate3d(0, ${Math.min(rolou * f, Math.max(0, -el.offsetTop) + (el.classList.contains("c1") ? H * .8 : 0)).toFixed(1)}px, 0)`;
       if (c.kanji) {
         const p = (H - r.top) / (H + r.height);                    // 0 entrando, 1 saindo
         c.kanji.style.transform = `translate3d(0, ${(-40 - p * 25).toFixed(1)}%, 0) rotate(${(-4 + p * 8).toFixed(2)}deg)`;
@@ -300,8 +301,8 @@
     // rolagem com peso: segue a roda devagar (lerp baixo) e cada giro da roda / gesto do trackpad tem um teto,
     // então um "arremesso" não atravessa três mundos de uma vez
     lenis = new window.Lenis({
-      lerp: 0.065, smoothWheel: true, wheelMultiplier: 0.75, touchMultiplier: 1,
-      virtualScroll: (d) => { if (d.event.type === "wheel") d.deltaY = Math.max(-90, Math.min(90, d.deltaY)); return true; },
+      lerp: 0.06, smoothWheel: true, wheelMultiplier: 0.25, touchMultiplier: 1,
+      virtualScroll: (d) => { if (d.event.type === "wheel") d.deltaY = Math.max(-30, Math.min(30, d.deltaY)); return true; },
     });
     lenis.on("scroll", () => { paralaxe(); pedeHud(); });
     gsap.ticker.add((t) => lenis.raf(t * 1000));

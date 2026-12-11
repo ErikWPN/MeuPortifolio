@@ -104,10 +104,12 @@
     // (mede a imagem de verdade a cada quadro: o parallax pode mexer nas camadas depois da primeira medida)
     const grudaNome = () => {
       const i = img.getBoundingClientRect();
-      nome.style.left = i.left + LUA.x * i.width + "px"; nome.style.top = i.top + LUA.y * i.height + "px";
-      nome.style.height = LUA.d * i.width * q + "px";
+      const h = LUA.d * i.width * q, w = h / 4;   // posição por conta, sem transform: nada para o navegador centralizar duas vezes
+      nome.style.left = i.left + LUA.x * i.width - w / 2 + "px"; nome.style.top = i.top + LUA.y * i.height - h / 2 + "px";
+      nome.style.height = h + "px"; nome.style.width = w + "px";
     };
-    gsap.set(nome, { xPercent: -50, yPercent: -50, opacity: 1, scale: 1 });   // centralizar pelo GSAP (o translate do CSS ele congela em px)
+    nome.style.transform = "none";
+    gsap.set(nome, { opacity: 1 });
     gsap.set(clarao, { opacity: 0 });
 
     tl = gsap.timeline({ onUpdate: grudaNome });

@@ -29,9 +29,20 @@ html.lenis, html.lenis body { height: auto; }
   will-change: transform; backface-visibility: hidden;
 }
 .camada img { display: block; width: 100%; height: 100%; image-rendering: pixelated; user-select: none; }
-.camada.c1 { width: max(100%, calc(100svh * 16 / 9 * 1.12), calc(142cqh * 1376 / 768)); bottom: -6%; }
-.camada.c2 { width: max(100%, calc(78svh * 16 / 9), calc(121cqh * 1376 / 768)); bottom: -3%; }
-.camada.c3 { width: max(100%, calc(66svh * 16 / 9), calc(109cqh * 1376 / 768)); bottom: -2%; }
+.camada.c1 { width: max(100%, calc(100svh * 16 / 9 * 1.12)); bottom: -6%; }
+/* o céu continua para cima: a primeira linha da imagem esticada (todas são lisas e escuras). Assim o fundo
+   pode descer com o parallax sem mostrar a borda, e não precisa crescer (o sol e a lua ficam onde estão) */
+.camada.c1::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 80cqh;
+  background: var(--ceu) center top / 100% 100000% no-repeat; image-rendering: pixelated;
+}
+#superficie .camada.c1 { --ceu: url(arte/v4/superficie-1-fundo.webp); }
+#terra .camada.c1 { --ceu: url(arte/v4/terra-1-fundo.webp); }
+#cavernas .camada.c1 { --ceu: url(arte/v4/cavernas-1-fundo.webp); }
+#bunker .camada.c1 { --ceu: url(arte/v4/bunker-1-fundo.webp); }
+#abismo .camada.c1 { --ceu: url(arte/v4/fundo-1-fundo.webp); }
+.camada.c2 { width: max(100%, calc(78svh * 16 / 9), calc(117cqh * 1376 / 768)); bottom: -3%; }
+.camada.c3 { width: max(100%, calc(66svh * 16 / 9), calc(108cqh * 1376 / 768)); bottom: -2%; }
 
 /* ------------------------------------------------ SUPERFÍCIE (o herói do v3 por cima da rua) */
 #superficie { min-height: 100svh; }
