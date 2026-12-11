@@ -1,6 +1,6 @@
 /* ==========================================================
    descida.js · v4 "Descida" (página única: rolar = cavar)
-   - Lenis (scroll suave) dirigido pelo ticker do GSAP + ScrollTrigger
+   - Lenis (scroll suave) dirigido pelo ticker do GSAP; parallax medido a cada quadro (sem ScrollTrigger)
    - parallax das 3 camadas de pixel art de cada mundo
    - títulos que se desembaralham (ScrambleText) ao chegar no mundo
    - estratos de terra entre os mundos (pintados em canvas, sem download)
@@ -68,7 +68,7 @@
   function montaMundos() {
     if (montou) return montou;
     montou = MODULOS.reduce((p, src) => p.then(() => carrega(src).catch((e) => console.warn("mundo não montou:", src, e?.type || e))), Promise.resolve())
-      .then(() => { montou.feito = true; window.P?.observaRevela?.(); mede(); atualizaHud(); posicionaSol(); window.ScrollTrigger?.refresh(); document.dispatchEvent(new Event("mundos-montados")); });
+      .then(() => { montou.feito = true; window.P?.observaRevela?.(); mede(); atualizaHud(); if (!parado) paralaxe(); else posicionaSol(); document.dispatchEvent(new Event("mundos-montados")); });
     return montou;
   }
   if (location.hash.length > 1 || scrollY > 10) montaMundos();
@@ -188,7 +188,7 @@
   mede(); atualizaHud();
   addEventListener("load", () => { mede(); atualizaHud(); posicionaSol(); });
   // conteúdo muda de altura (abas, painel de skill, citação): remede
-  let ro; new ResizeObserver(() => { clearTimeout(ro); ro = setTimeout(() => { mede(); atualizaHud(); window.ScrollTrigger?.refresh(); posicionaSol(); }, 150); }).observe($("main"));
+  let ro; new ResizeObserver(() => { clearTimeout(ro); ro = setTimeout(() => { mede(); atualizaHud(); if (!parado) paralaxe(); else posicionaSol(); }, 150); }).observe($("main"));
 
   // o # mudou sem recarregar (link de fora da página, voltar do navegador): desce até lá
   addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id && document.getElementById(id)) vai(id); });
@@ -199,9 +199,57 @@
     montaMundos().then(() => requestAnimationFrame(() => alvo.scrollIntoView()));
   }
 
+
+  /* ===================================================== PARALLAX (medido a cada quadro, sem posições guardadas)
+     Cada camada desce um pouco enquanto o mundo sobe (o fundo "fica para trás"): fundo 34%, meio 16%,
+     frente 5% do quanto você já rolou dentro do mundo. Como elas só descem e a parte de baixo já fica
+     escondida, nenhuma borda de camada aparece. Nada é calculado de antemão: a posição real de cada
+     mundo na tela é lida no quadro, então rolar rápido, voltar ao topo ou a página crescer não quebra. */
+  const FATOR = { c1: .34, c2: .16, c3: .05 };
+  const cenas = biomas.map((b) => ({
+    alvo: $(".vista", b) || b, topo: b.id === "superficie",
+    cam: ["c1", "c2", "c3"].map((c) => [$(`.camadas .${c}`, b), FATOR[c]]).filter(([el]) => el),
+    kanji: $(".vista .kanji", b),
+  }));
+  const hero = $("#superficie .hero");
+  const faixas = estratos.map((e) => $("span", e));
+  function paralaxe() {
+    const H = innerHeight;
+    for (const c of cenas) {
+      const r = c.alvo.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > H + 50) continue;              // fora da tela: nem mexe
+      const rolou = Math.min(Math.max(-r.top, 0), r.height);        // quanto do mundo já passou pelo topo
+      for (const [el, f] of c.cam) el.style.transform = `translate3d(0, ${(rolou * f).toFixed(1)}px, 0)`;
+      if (c.kanji) {
+        const p = (H - r.top) / (H + r.height);                    // 0 entrando, 1 saindo
+        c.kanji.style.transform = `translate3d(0, ${(-40 - p * 25).toFixed(1)}%, 0) rotate(${(-4 + p * 8).toFixed(2)}deg)`;
+      }
+      if (c.topo && hero) {
+        const t = rolou / Math.max(1, r.height);
+        hero.style.transform = `translate3d(0, ${(-t * 12).toFixed(2)}%, 0)`;
+        hero.style.opacity = (1 - t * .85).toFixed(3);
+      }
+    }
+    estratos.forEach((e, i) => {
+      const r = e.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > H) return;
+      const p = (H - r.top) / (H + r.height);
+      faixas[i].style.transform = `translate3d(0, ${(60 - p * 120).toFixed(1)}%, 0)`;
+      faixas[i].style.opacity = Math.min(1, p * 2.2).toFixed(2);
+    });
+    posicionaSol();
+  }
+  let pxPedido = false;
+  const pedePx = () => { if (!pxPedido) { pxPedido = true; requestAnimationFrame(() => { pxPedido = false; paralaxe(); }); } };
+  if (!parado) {
+    addEventListener("scroll", pedePx, { passive: true });
+    addEventListener("resize", pedePx);
+    paralaxe();
+  }
+
   if (parado) return;
 
-  /* ===================================================== MOVIMENTO (GSAP + ScrollTrigger + ScrambleText + Lenis) */
+  /* ===================================================== MOVIMENTO (GSAP + ScrambleText + Lenis) */
   // leveza: o motor de animação só desce quando a pessoa mexe (rolar, tocar, tecla) ou chega já no meio
   // da página; parada no topo, a primeira tela não paga nada (o LCP fica só com as imagens)
   const primeiroGesto = () => new Promise((ok) => {
@@ -212,19 +260,24 @@
   });
   const tudo = primeiroGesto().then(() => (window.gsap ? 0 : carrega(B + "gsap.min.js")));
   tudo.then(() => Promise.all([
-    window.ScrollTrigger ? 0 : carrega(B + "ScrollTrigger.min.js"),
     window.ScrambleTextPlugin ? 0 : carrega(B + "ScrambleTextPlugin.min.js"),
     window.Lenis ? 0 : carrega(LENIS),
   ])).then(anima).catch((e) => console.warn("descida sem animação:", e?.message || e));
 
-  function anima() {
-    const gsap = window.gsap, ST = window.ScrollTrigger;
-    gsap.registerPlugin(ST, window.ScrambleTextPlugin);
+  // dispara uma vez quando o elemento entra na tela (folga = quanto da parte de baixo da tela ignorar)
+  const quandoVer = (els, folga, fn) => {
+    const io = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); fn(e.target); } }), { rootMargin: `0px 0px -${folga}% 0px` });
+    els.forEach((el) => io.observe(el));
+    return io;
+  };
 
-    // Lenis: o mesmo relógio do GSAP, para o scroll suave e o ScrollTrigger andarem juntos
+  function anima() {
+    const gsap = window.gsap;
+    gsap.registerPlugin(window.ScrambleTextPlugin);
+
+    // Lenis no relógio do GSAP; o parallax é atualizado no mesmo quadro do scroll suave
     lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 0.95 });
-    lenis.on("scroll", ST.update);
-    lenis.on("scroll", pedeHud);
+    lenis.on("scroll", () => { paralaxe(); pedeHud(); });
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
     // modal aberto ou abertura rodando: a página não rola por baixo
@@ -232,55 +285,34 @@
     new MutationObserver(trava).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     trava();
 
-    // centraliza as camadas por xPercent (o GSAP converteria o "translate: -50%" do CSS em pixels fixos)
-    gsap.set(".camada", { translate: "none", xPercent: -50, x: 0 });
-
-    // parallax: o fundo quase parado, o meio no ritmo, a frente passando rápido
-    biomas.forEach((b) => {
-      const alvo = $(".vista", b) || b, ehTopo = b.id === "superficie";
-      const pos = { trigger: alvo, start: ehTopo ? "top top" : "top bottom", end: "bottom top", scrub: true };
-      const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pos });
-      tl.fromTo($(".c1", b), { yPercent: ehTopo ? 0 : -14 }, { yPercent: 22, scale: 1.06 }, 0)
-        .fromTo($(".c2", b), { yPercent: ehTopo ? 0 : 6 }, { yPercent: ehTopo ? 18 : -6 }, 0)
-        .fromTo($(".c3", b), { yPercent: ehTopo ? 0 : 22 }, { yPercent: ehTopo ? 34 : -26 }, 0);
-      if (b.id === "terra") tl.eventCallback("onUpdate", posicionaSol);
-      // kanji gigante: sobe devagar e gira um pouco
-      const k = $(".vista .kanji", b);
-      if (k) gsap.fromTo(k, { yPercent: -40, rotate: -4 }, { yPercent: -60, rotate: 4, ease: "none", scrollTrigger: { trigger: alvo, start: "top bottom", end: "bottom top", scrub: 1.2 } });
-    });
-
-    // superfície: o herói se afasta enquanto você desce (a rua "abre")
-    gsap.to("#superficie .hero", { yPercent: -12, opacity: .15, ease: "none", scrollTrigger: { trigger: "#superficie", start: "top top", end: "bottom top", scrub: 1 } });
-
     // cada mundo: o título se desembaralha em kanji e katakana, o resto do texto sobe
+    // (só os mundos que ainda estão abaixo; os que já passaram ficam como estão)
     const GLIFOS = "鬼道魂技証裏アイウエオカキクケコサシスセソタチツテト";
-    $$(".vista").forEach((v) => {
-      const tit = $(".tit", v), resto = $$(".vista-txt > :not(.tit)", v);
-      const final = tit.textContent;
-      gsap.set(resto, { y: 30, opacity: 0 });
-      ST.create({
-        trigger: v, start: "top 62%", once: true,
-        onEnter: () => {
-          gsap.to(tit, { duration: 1.4, scrambleText: { text: final, chars: GLIFOS, speed: .5, revealDelay: .25, newClass: "", oldClass: "embaralha" } });
-          gsap.to(resto, { y: 0, opacity: 1, duration: .9, stagger: .12, ease: "power3.out", delay: .2 });
-        },
-      });
+    const vistas = $$(".vista").filter((v) => v.getBoundingClientRect().top > innerHeight * .62);
+    vistas.forEach((v) => gsap.set($$(".vista-txt > :not(.tit)", v), { y: 30, opacity: 0 }));
+    quandoVer(vistas, 38, (v) => {
+      const tit = $(".tit", v);
+      gsap.to(tit, { duration: 1.4, scrambleText: { text: tit.textContent, chars: GLIFOS, speed: .5, revealDelay: .25, newClass: "", oldClass: "embaralha" } });
+      gsap.to($$(".vista-txt > :not(.tit)", v), { y: 0, opacity: 1, duration: .9, stagger: .12, ease: "power3.out", delay: .2 });
     });
 
-    // estratos: o kanji do próximo mundo sobe e o chão "afunda" um pouco
-    estratos.forEach((e) => {
-      gsap.fromTo($("span", e), { yPercent: 60, opacity: 0 }, { yPercent: -60, opacity: 1, ease: "none", scrollTrigger: { trigger: e, start: "top bottom", end: "bottom top", scrub: true } });
-      gsap.fromTo($("canvas", e), { yPercent: -8 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: e, start: "top bottom", end: "bottom top", scrub: true } });
+    // cartões e blocos de conteúdo entram em sequência quando aparecem (os que nascerem depois também)
+    const vistos = new WeakSet();
+    const novos = () => $$(".missao, .pedra, .passo, .escudo, .hanko").filter((el) => {
+      if (vistos.has(el)) return false;
+      vistos.add(el);
+      return el.getBoundingClientRect().top > innerHeight;   // só os que ainda não apareceram
     });
+    const entra = (el) => {
+      const i = el.parentElement ? [...el.parentElement.children].indexOf(el) % 6 : 0;
+      gsap.fromTo(el, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "power3.out", delay: i * .06, clearProps: "transform,opacity" });
+    };
+    const ioCards = quandoVer([], 12, entra);
+    const vigia = () => novos().forEach((el) => { gsap.set(el, { opacity: 0 }); ioCards.observe(el); });
+    vigia();
+    document.addEventListener("mundos-montados", vigia);
 
-    // cartões e blocos de conteúdo entram em sequência (sem mexer no que o comum.js já revela)
-    ST.batch(".missao, .pedra, .passo, .escudo, .hanko", {
-      start: "top 88%", once: true,
-      onEnter: (els) => gsap.from(els, { y: 26, opacity: 0, duration: .7, stagger: .06, ease: "power3.out", overwrite: true }),
-    });
-
-    addEventListener("load", () => ST.refresh());
-    ST.refresh();
+    paralaxe();
     document.dispatchEvent(new Event("descida-pronta"));
   }
 })();
