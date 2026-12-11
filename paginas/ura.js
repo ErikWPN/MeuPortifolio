@@ -8,20 +8,21 @@
   /* ----- elenco: as referências espalhadas, cada uma com profundidade (v) e lugar na página (y em % da altura).
      Com o portal fechado elas aparecem só como silhueta. */
   const ELENCO = [
-    { id: "ichigo-mascara", lado: "d", x: 4, y: 47, w: 13, v: .35, giro: 8 },
+    { id: "ichigo-mascara", lado: "d", x: 4, y: 47, w: 13, v: .35, giro: 8, cel: 2, desce: -.12 },
     { id: "ichigo-dangai", lado: "e", x: -4, y: 14, w: 34, v: .55 },
-    { id: "star-platinum", lado: "d", x: 2, y: 30, w: 30, v: .75, espirito: true },
-    { id: "jotaro", lado: "d", x: 12, y: 33, w: 17, v: .5 },
-    { id: "levi", lado: "e", x: 2, y: 47, w: 26, v: .9, giro: -12, voa: true },
-    { id: "naruto-crianca", lado: "d", x: 0, y: 60, w: 25, v: .6 },
-    { id: "naruto-hokage", lado: "e", x: 0, y: 70, w: 26, v: .45 },
+    { id: "star-platinum", lado: "d", x: 2, y: 30, w: 30, v: .75, espirito: true, cel: 0 },
+    { id: "jotaro", lado: "d", x: 12, y: 33, w: 17, v: .5, cel: 0, desce: .45 },
+    { id: "levi", lado: "e", x: 2, y: 47, w: 26, v: .9, giro: -12, voa: true, cel: 1 },
+    { id: "naruto-crianca", lado: "d", x: 0, y: 60, w: 25, v: .6, cel: 4, senao: 2, desce: .5 },
+    { id: "naruto-hokage", lado: "e", x: 0, y: 70, w: 26, v: .45, cel: 3 },
     { id: "titan", lado: "d", x: -6, y: 84, w: 42, v: .3, sobe: true },
   ];
   const elenco = $("#ura-elenco");
-  elenco.innerHTML = ELENCO.map((p) => `<figure class="ref ${p.lado} ${p.espirito ? "espirito" : ""} ${p.voa ? "voa" : ""} ${p.sobe ? "sobe" : ""}" data-v="${p.v}" style="--x:${p.x}%;--y:${p.y}%;--w:${p.w};--giro:${p.giro || 0}deg"><img src="arte/v7/${p.id}.webp" alt="" loading="lazy" decoding="async"></figure>`).join("");
+  elenco.innerHTML = ELENCO.map((p) => `<figure class="ref ${p.lado} ${p.espirito ? "espirito" : ""} ${p.voa ? "voa" : ""} ${p.sobe ? "sobe" : ""}" data-v="${p.v}"${p.cel != null ? ` data-cel="${p.cel}" data-desce="${p.desce || 0}" data-senao="${p.senao ?? p.cel}"` : ""} style="--x:${p.x}%;--y:${p.y}%;--w:${p.w};--giro:${p.giro || 0}deg"><img src="arte/v7/${p.id}.webp" alt="" loading="lazy" decoding="async"></figure>`).join("");
   const refs = [...elenco.children];
   const fundo = [...document.querySelectorAll(".ura-fundo i")];
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const celular = matchMedia("(max-width: 760px)");
   let mx = 0, my = 0, pedido = false;
   const move = () => {
     pedido = false;
@@ -31,7 +32,7 @@
     // elenco: quanto maior v, mais rápido passa (mais perto); o mouse empurra para o lado oposto
     refs.forEach((r) => {
       const v = +r.dataset.v, c = r.getBoundingClientRect(), meio = (c.top + c.height / 2 - innerHeight / 2) / innerHeight;
-      r.style.setProperty("--py", `${(meio * v * -120).toFixed(1)}px`);
+      r.style.setProperty("--py", `${(meio * v * (celular.matches ? -50 : -120)).toFixed(1)}px`);
       r.style.setProperty("--mx", `${(-mx * v * 26).toFixed(1)}px`);
       r.style.setProperty("--my", `${(-my * v * 16).toFixed(1)}px`);
     });
@@ -87,6 +88,24 @@
       <div class="grade-fotos">${fotos.map((f) => `<figure><img src="${esc(f.src)}" alt="${esc(f.legenda || "")}" loading="lazy">${f.legenda ? `<figcaption>${esc(f.legenda)}</figcaption>` : ""}</figure>`).join("")}</div>
     </article>` : ""}`;
   $("#ura").hidden = false;
+
+  /* celular: as etiquetas ficam estreitas, alternando de lado, e cada personagem vai para o espaço livre ao lado de uma */
+  const encaixa = () => {
+    const pecas = [...$("#ura").children], base = elenco.getBoundingClientRect().top;
+    refs.forEach((r) => {
+      if (r.dataset.cel == null) return;
+      if (!celular.matches) { r.style.removeProperty("top"); r.classList.remove("ao-lado-e", "ao-lado-d"); return; }
+      const i = Math.min(pecas[+r.dataset.cel] ? +r.dataset.cel : +r.dataset.senao, pecas.length - 1), c = pecas[i].getBoundingClientRect();
+      r.style.top = `${Math.round(c.top - base + c.height * (+r.dataset.desce))}px`;
+      r.classList.toggle("ao-lado-d", i % 2 === 0);   // etiqueta par fica à esquerda: personagem à direita
+      r.classList.toggle("ao-lado-e", i % 2 === 1);
+    });
+    pede();
+  };
+  encaixa();
+  celular.addEventListener("change", encaixa);
+  addEventListener("resize", encaixa);
+  addEventListener("load", encaixa);
 
   $("#btn-spotify")?.addEventListener("click", () => {
     $("#spotify").innerHTML = `<iframe title="Playlist do ${esc(D.nomeCurto || D.nome)} no Spotify" src="https://open.spotify.com/embed/playlist/${idPlaylist}?theme=0" width="100%" height="380" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;

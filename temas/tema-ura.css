@@ -169,3 +169,18 @@ body.trancado .ref.espirito::after { display: none; }
 .ref.espirito img, .ref.espirito img:hover {
   -webkit-mask: linear-gradient(#000 40%, transparent 84%); mask: linear-gradient(#000 40%, transparent 84%);
 }
+/* celular: etiquetas mais estreitas, alternando de lado; os personagens ficam no espaço livre ao lado (ura.js) */
+@media (max-width: 760px) {
+  body:not(.trancado) .colagem { gap: 30px; }
+  body:not(.trancado) .colagem > .peca { width: 74%; justify-self: start; padding: 16px 14px 14px; }
+  body:not(.trancado) .colagem > .peca:nth-child(even) { justify-self: end; }
+  body:not(.trancado) .peca h2 { font-size: 28px; }
+  body:not(.trancado) .peca p, body:not(.trancado) .peca li { font-size: 14px; }
+  .ref.ao-lado-d, .ref.ao-lado-e { width: 40vw; }
+  .ref.ao-lado-d { left: auto; right: -6%; }
+  .ref.ao-lado-e { right: auto; left: -6%; }
+  .ref.ao-lado-d img, .ref.ao-lado-e img { opacity: 1; }
+  .ref.espirito.ao-lado-d { width: 46vw; right: -10%; }
+  .ref.ao-lado-d[data-desce="0.45"] { width: 30vw; right: 2%; }
+  .ref.ao-lado-d[data-desce="-0.12"] { width: 26vw; right: 0; }
+}
