@@ -15,7 +15,7 @@
   const carrega = (src) => new Promise((ok, erro) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
 
   // onde a lua está na imagem do fundo (superficie-1-fundo.webp, 1376×768): centro e diâmetro em fração da largura/altura
-  const LUA = { x: 276 / 1376, y: 312 / 768, d: 236 / 1376 };
+  const LUA = { x: 265 / 1376, y: 304 / 768, d: 236 / 1376 };   // medido pela borda do círculo
 
   // pinceladas de cada letra, na ordem de escrita, numa caixa 100×100 (a máscara só revela a letra por onde o pincel passa)
   const TRACOS = [
@@ -97,13 +97,20 @@
     const tracos = montaNome();
     const passo = .14;
     gsap.set(camadas, { ...zoom(s), opacity: 0 });
-    gsap.set(nome, { opacity: 1, scale: 1 });
+    // o nome fica preso no centro da lua (que nem sempre chega ao meio da tela: o zoom não passa da borda da imagem)
+    // e do tamanho dela, para as quatro letras caberem dentro do círculo
+    const noNome = (k) => {
+      const z = zoom(k), d = k * LUA.d * r.width;
+      return { left: c.left + z.x + k * lx, top: c.top + z.y + k * ly, height: Math.min(d * .78, H * .88) };
+    };
+    gsap.set(nome, { ...noNome(s), opacity: 1, scale: 1 });
     gsap.set(clarao, { opacity: 0 });
 
     tl = gsap.timeline();
     // 1) a lua aparece já de perto, respirando devagar
     tl.to(camadas, { opacity: 1, duration: .35, ease: "power1.out" }, 0);
     tl.to(camadas, { ...zoom(s * 1.06), duration: 2, ease: "sine.inOut" }, 0);
+    tl.to(nome, { ...noNome(s * 1.06), duration: 2, ease: "sine.inOut" }, 0);
     // 2) エリック a pincel, traço a traço (com uma pausinha entre as letras)
     let t = .3;
     TRACOS.forEach((letra) => {
