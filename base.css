@@ -87,7 +87,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   background: transparent;
 }
 #abertura.fora { display: none; }
-#ab-nome { position: absolute; left: 50%; top: 50%; height: min(78svh, 92vw * 4); aspect-ratio: 100 / 400; translate: -50% -50%; opacity: 0; } /* posição e tamanho vêm do JS: o centro da lua */
+#ab-nome { position: absolute; left: 50%; top: 50%; height: min(78svh, 92vw * 4); aspect-ratio: 100 / 400; transform: translate(-50%, -50%); opacity: 0; } /* posição e tamanho vêm do JS: o centro da lua */
 #ab-nome svg { display: block; width: 100%; height: 100%; overflow: visible; }
 #ab-nome text { font-family: var(--kanji); fill: #12030a; stroke: #12030a; stroke-width: 3.5px; stroke-linejoin: round; paint-order: stroke; }
 #ab-clarao { position: absolute; inset: 0; background: #fff4ec; opacity: 0; pointer-events: none; }

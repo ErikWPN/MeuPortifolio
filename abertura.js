@@ -99,14 +99,19 @@
     gsap.set(camadas, { ...zoom(s), opacity: 0 });
     // o nome fica preso no centro da lua (que nem sempre chega ao meio da tela: o zoom não passa da borda da imagem)
     // e do tamanho dela, para as quatro letras caberem dentro do círculo
-    const noNome = (k) => {
-      const z = zoom(k), d = k * LUA.d * r.width;
-      return { left: c.left + z.x + k * lx, top: c.top + z.y + k * ly, height: Math.min(d * .78, H * .88) };
+    // a cada quadro ele lê onde o cenário está, então acompanha o zoom (ida e volta) como se estivesse pintado na lua
+    const q = Math.min(.78, (H * .88) / (s * LUA.d * r.width));
+    // (mede a imagem de verdade a cada quadro: o parallax pode mexer nas camadas depois da primeira medida)
+    const grudaNome = () => {
+      const i = img.getBoundingClientRect();
+      nome.style.left = i.left + LUA.x * i.width + "px"; nome.style.top = i.top + LUA.y * i.height + "px";
+      nome.style.height = LUA.d * i.width * q + "px";
     };
-    gsap.set(nome, { ...noNome(s), opacity: 1, scale: 1 });
+    gsap.set(nome, { xPercent: -50, yPercent: -50, opacity: 1, scale: 1 });   // centralizar pelo GSAP (o translate do CSS ele congela em px)
     gsap.set(clarao, { opacity: 0 });
 
-    tl = gsap.timeline();
+    tl = gsap.timeline({ onUpdate: grudaNome });
+    grudaNome();
     // 1) a lua aparece já de perto, respirando devagar
     tl.to(camadas, { opacity: 1, duration: .35, ease: "power1.out" }, 0);
     // 2) エリック a pincel, traço a traço (com uma pausinha entre as letras)
@@ -115,13 +120,12 @@
       letra.forEach(() => { tl.to(tracos.shift(), { attr: { "stroke-dashoffset": 0 }, duration: passo + .04, ease: "power2.inOut" }, t); t += passo; });
       t += .06;
     });
-    // 3) o zoom volta com tudo, o nome passa pela câmera
+    // 3) o zoom volta com tudo, o nome vai junto, grudado na lua
     // pausa dramática: o nome pronto, tudo quase parado por 2 s, e só então o zoom volta
     const volta = t + 2;
     tl.to(camadas, { ...zoom(s * 1.08), duration: volta, ease: "power1.out" }, 0);
-    tl.to(nome, { ...noNome(s * 1.08), duration: volta, ease: "power1.out" }, 0);
     tl.to(camadas, { x: 0, y: 0, scale: 1, duration: .35, ease: "expo.in" }, volta);
-    tl.to(nome, { scale: 3.2, opacity: 0, duration: .35, ease: "expo.in" }, volta);
+    tl.to(nome, { opacity: 0, duration: .12, ease: "none" }, volta + .3);   // some no clarão, junto com a lua
     // clarão: no pico a cena do início já está montada embaixo dele
     tl.to(clarao, { opacity: 1, duration: .07, ease: "none" }, volta + .28);
     tl.add(() => { mostraSite(); window.scrollTo(0, 0); }, volta + .35);
