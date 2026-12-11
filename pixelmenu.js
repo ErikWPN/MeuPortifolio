@@ -9,7 +9,10 @@
   "use strict";
   const body = document.body, raiz = document.documentElement;
   const menu = document.getElementById("menu9"), disco = document.getElementById("disco");
-  if (!body.classList.contains("descida") || !menu) return;
+  // na página única segue o mundo atual; no lado B (裏) fica fixo no abismo, que é o cenário de lá
+  const fixo = body.classList.contains("descida") ? "" : body.dataset.pagina === "ura" ? "abismo" : null;
+  if (fixo === null || !menu) return;
+  body.classList.add("pixelmenu");
 
   // o abismo usa as imagens "fundo-*"
   const ARQ = { superficie: "superficie", terra: "terra", cavernas: "cavernas", bunker: "bunker", abismo: "fundo" };
@@ -28,7 +31,7 @@
 
   let atual = "";
   function aplica() {
-    const m = ARQ[body.dataset.bioma] ? body.dataset.bioma : "superficie";
+    const m = fixo || (ARQ[body.dataset.bioma] ? body.dataset.bioma : "superficie");
     if (m === atual) return;
     atual = m;
     raiz.style.setProperty("--moldura", `url(arte/v6/moldura-${m}.webp)`);
@@ -43,8 +46,8 @@
   let mx = 0, my = 0, pedido = false;
   const anda = () => {
     pedido = false;
-    const sec = document.getElementById(atual), r = sec?.getBoundingClientRect();
-    const desce = r ? Math.min(1, Math.max(0, -r.top / Math.max(1, r.height))) : 0;   // 0 no topo do mundo, 1 no fim
+    const sec = fixo ? document.documentElement : document.getElementById(atual), r = sec?.getBoundingClientRect();
+    const desce = r ? Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - (fixo ? innerHeight : 0)))) : 0;   // 0 no topo do mundo, 1 no fim
     camadas.forEach((c, i) => {
       const f = FORCA[i];
       c.style.transform = `translate3d(${(-mx * f).toFixed(1)}px, ${(-my * f * .6 - (desce - .5) * f * 1.4).toFixed(1)}px, 0)`;

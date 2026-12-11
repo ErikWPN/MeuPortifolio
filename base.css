@@ -555,3 +555,45 @@ img, svg, canvas { -webkit-user-drag: none; }
   70% { transform: translateY(.06em) rotate(4deg) scale(.95); }
   100% { transform: none; }
 }
+
+/* ------------------------------------------------ MENU E TOCA-DISCOS NA PIXEL ART DO MUNDO (pixelmenu.js)
+   moldura detalhada de cada mundo (arte/v6, 9 fatias), por cima de uma janelinha com as 3 camadas do cenário
+   em parallax; as teclas são slots com a mesma moldura */
+body.pixelmenu .menu9 {
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  filter: drop-shadow(0 5px 0 #000a) drop-shadow(0 0 12px color-mix(in srgb, var(--mundo) 45%, transparent));
+  --fio: 18px;
+}
+body.pixelmenu .menu9.aberto { border-radius: 0; --fio: 30px; }
+body.pixelmenu .menu9::after, body.pixelmenu .disco::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  border: 0 solid transparent; border-image: var(--moldura) 20% / var(--fio) / 0 stretch;
+}
+.m9-janela { position: absolute; inset: calc(var(--fio) * .45); overflow: hidden; background: #07060c; transition: inset .5s cubic-bezier(.7,0,.2,1.3); }
+.m9-janela i { position: absolute; inset: -18px; background: center / cover no-repeat; image-rendering: pixelated; will-change: transform; }
+.m9-janela::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 0, #0006 70%), #0003; }
+body.pixelmenu .menu9-grade { z-index: 2; }
+/* fechado: os 9 pontos são pixels quadrados claros, com contorno para aparecer sobre o cenário */
+body.pixelmenu .menu9-grade button { border-radius: 0; box-shadow: 0 0 0 2px #000; }
+/* aberto: cada tecla é um slot de inventário com a moldura do mundo e vidro escuro */
+body.pixelmenu .menu9.aberto .menu9-grade button {
+  border: 0 solid transparent; border-radius: 0; box-shadow: none;
+  border-image: var(--moldura) 20% / 10px / 0 stretch;
+  background: #0a0812b3; backdrop-filter: blur(1px);
+}
+body.pixelmenu .menu9.aberto .menu9-grade button:hover,
+body.pixelmenu .menu9.aberto .menu9-grade button.centro { background: color-mix(in srgb, var(--mundo) 82%, #000); color: #000; box-shadow: none; }
+body.pixelmenu .menu9 .dica { z-index: 3; border-radius: 0; box-shadow: 0 0 0 2px #000, 3px 3px 0 #000; font: 400 12px var(--mono); }
+
+/* toca-discos: moldura do mundo e o vinil de pixel girando, com o rótulo na cor do mundo */
+body.pixelmenu .disco {
+  border: 0; border-radius: 0; background: #07060c; box-shadow: none; opacity: 1; --fio: 16px;
+  filter: drop-shadow(0 4px 0 #000a);
+}
+body.pixelmenu .disco i { display: none; }
+.disco-vinil { position: absolute; inset: 6px; background: url(arte/v6/disco.webp) center / contain no-repeat; image-rendering: pixelated; }
+.disco-vinil::after { content: ""; position: absolute; inset: 33%; border-radius: 50%; background: var(--mundo); mix-blend-mode: multiply; }
+body.pixelmenu .disco.girando { animation: none; }
+body.pixelmenu .disco.girando .disco-vinil { animation: gira-disco 2.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { body.pixelmenu .disco.girando .disco-vinil { animation: none; } }
+
