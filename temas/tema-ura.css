@@ -154,3 +154,11 @@ body.trancado .ref img { opacity: .75; filter: brightness(0) drop-shadow(0 0 1.5
 }
 body.trancado .ref.espirito::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .ref.espirito::after { animation: none; } }
+/* etiquetas enfileiradas no meio, uma embaixo da outra: os cantos ficam livres para os personagens */
+.colagem { grid-template-columns: minmax(0, 520px); justify-content: center; gap: 38px; }
+.colagem > * { grid-column: 1; justify-self: stretch; max-width: none; }
+/* Star Platinum: vinheta mais leve, para ele aparecer inteiro */
+.ref.espirito img, .ref.espirito img:hover {
+  -webkit-mask: radial-gradient(ellipse 62% 60% at 50% 45%, #000 68%, transparent 100%);
+  mask: radial-gradient(ellipse 62% 60% at 50% 45%, #000 68%, transparent 100%);
+}
