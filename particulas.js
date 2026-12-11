@@ -86,6 +86,23 @@
   }
   function quantas(tipo) { return Math.round(TIPOS[tipo].n * (W < 760 ? .7 : 1.3)); }
 
+  /* ---------------------------------------------- o que é importante fica na frente: a partícula que passa
+     atrás de um título, texto, cartão ou botão some de leve e volta do outro lado */
+  const IMPORTANTE = [".lambe", ".acoes", ".cracha2d", ".cracha3d", ".vista-txt > *", ".nav", "header", ".prof",
+    ".secao h2", ".secao h3", ".secao p", ".secao li", ".aba", ".missao", ".pedra", ".escudo", ".passo", ".hanko",
+    ".citacao-enso", "#cards > *", "footer"].join(",");
+  let alvos = [], caixas = [];
+  const relista = () => { alvos = [...document.querySelectorAll(IMPORTANTE)]; };
+  relista(); setInterval(() => rodando && relista(), 1500);
+  function mediCaixas() {
+    caixas.length = 0;
+    for (const el of alvos) {
+      const c = el.getBoundingClientRect();
+      if (c.bottom > -10 && c.top < H + 10 && c.width > 0) caixas.push(c);
+    }
+  }
+  const atras = (x, y) => { for (const c of caixas) if (x > c.left - 10 && x < c.right + 10 && y > c.top - 10 && y < c.bottom + 10) return true; return false; };
+
   let ultimoY = scrollY, rodando = false, antes = 0;
   function quadro(agora) {
     if (!rodando) return;
@@ -96,6 +113,7 @@
     const vivos = ps.filter((p) => p.tipo === atual && !p.fora).length;
     for (let k = vivos; k < quantas(atual) && k < vivos + 3; k++) ps.push(nova(atual, vivos < quantas(atual) * .6));   // nascem aos poucos
     g.clearRect(0, 0, W, H);
+    mediCaixas();
     for (let i = ps.length - 1; i >= 0; i--) {
       const p = ps[i], T = TIPOS[p.tipo];
       if (p.tipo !== atual) p.fora = true;
@@ -108,7 +126,8 @@
       const longe = p.y < -40 || p.y > H + 60 || p.x < -60 || p.x > W + 60;
       if (p.some <= 0 || longe) { ps.splice(i, 1); continue; }
       g.globalCompositeOperation = (T.luzSe ? T.luzSe(p) : T.luz) ? "lighter" : "source-over";
-      g.globalAlpha = Math.min(1, p.a * entra * p.some * (.6 + .5 * p.fundo));
+      p.vela = (p.vela ?? 1) + ((atras(p.x, p.y) ? .05 : 1) - (p.vela ?? 1)) * Math.min(1, dt * 10);
+      g.globalAlpha = Math.min(1, p.a * entra * p.some * p.vela * (.6 + .5 * p.fundo));
       g.fillStyle = T.cores[p.cor];
       T.pinta(p, Math.round(PX * (p.fundo > .7 ? 1.5 : 1)));
     }

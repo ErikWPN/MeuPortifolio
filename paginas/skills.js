@@ -100,7 +100,7 @@
     vazio.classList.remove("treme"); void vazio.offsetWidth; vazio.classList.add("treme");
     if (toquesVazio.length < 3) return;
     vazio.classList.add("acordou");
-    vazio.querySelector(".brasao").innerHTML = '<img src="arte/v5/rabisco.webp" alt="">';
+    vazio.querySelector(".brasao").innerHTML = '<img src="arte/v5/cactus-cara.webp" alt="">';
     vazio.querySelector(".nome").textContent = "você me achou";
     vazio.setAttribute("aria-label", "Escudo secreto: rostinho rabiscado");
     P.achou("rabisco");

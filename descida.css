@@ -208,13 +208,15 @@ html.arrasta3d, html.arrasta3d * { cursor: grabbing !important; user-select: non
 .adesivo.esq { left: max(82px, calc(50% - 518px - var(--w, 140px))); }   /* nunca embaixo do medidor de profundidade */
 .adesivo.dir { left: calc(50% + 500px + 18px); }
 @keyframes adesivo-boia { from { translate: 0 0; } to { translate: 0 -10px; } }
-.a-rabisco   { --w: 150px; --r: 9deg; top: 110px; }
-.a-gogogo    { --w: 110px; --r: -6deg; top: 52%; animation-duration: 1.4s; }
-.a-hannya    { --w: 160px; --r: 6deg; top: 40px; }
-.a-perk1     { --w: 96px; --r: -8deg; top: 70px; }
-.a-perk2     { --w: 96px; --r: 7deg; top: 42%; animation-delay: -2s; }
-.a-perk3     { --w: 96px; --r: -4deg; bottom: 90px; animation-delay: -4s; }
-.a-guerreiro { --w: 165px; --r: -3deg; top: 150px; filter: drop-shadow(5px 5px 0 #000c) sepia(.15); }
+.a-cactus      { --w: 150px; --r: 8deg; top: 110px; }
+.a-gogogo      { --w: 110px; --r: -6deg; top: 52%; animation-duration: 1.4s; }
+.a-cactus-logo { --w: 90px; --r: -4deg; bottom: 120px; animation-delay: -3s; }
+.a-oni         { --w: 160px; --r: 6deg; top: 40px; }
+.a-perk1       { --w: 96px; --r: -8deg; top: 70px; }
+.a-perk2       { --w: 96px; --r: 7deg; top: 42%; animation-delay: -2s; }
+.a-perk3       { --w: 96px; --r: -4deg; bottom: 90px; animation-delay: -4s; }
+.a-kratos      { --w: 150px; --r: 0deg; top: 140px; }
+.a-kratos-velho { --w: 140px; --r: 0deg; top: 45%; animation-delay: -3s; }
 @media (max-width: 1239px) {
   .adesivo { --w: 92px !important; opacity: .55; }
   .adesivo.esq { left: -26px; }
@@ -224,3 +226,6 @@ html.arrasta3d, html.arrasta3d * { cursor: grabbing !important; user-select: non
 
 /* partículas do ambiente (particulas.js): por cima de tudo, mas nunca recebem toque */
 #particulas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; image-rendering: pixelated; }
+
+/* sem o arco azul em volta do crachá (fica no HTML só porque a abertura ainda anima ele) */
+#superficie .arco { display: none; }
